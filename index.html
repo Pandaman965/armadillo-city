@@ -241,6 +241,7 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 .wgrp{margin:14px 0 0;padding:8px 0 4px;border-bottom:3px solid var(--hair);background:var(--saduS) bottom left/auto 6px repeat-x;padding-bottom:12px;image-rendering:pixelated}
 .wgrp h3{font-size:20px}.wgrp small{color:var(--mute);font-size:12px}
 .qhow{display:block;margin-top:4px;padding:4px 8px;background:#efe2c4;border-inline-start:3px solid var(--madder);color:#3a2a1a!important;font-size:12.5px!important;line-height:1.5}
+.need .whow{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:space-between}.whow .btn{flex:none;min-height:32px}
 </style>
 <script>
 /* website build: stands in for Claude's shared database with this browser's own storage */
@@ -1235,11 +1236,18 @@ const wDone=(n,w)=>WORLDS[w].npcs.reduce((a,id)=>a+Math.min(npcSt(n,id).i,NPC_BY
 const wTotal=w=>WORLDS[w].npcs.reduce((a,id)=>a+NPC_BY[id].q.length,0);
 function wRank(n,w=n?.side){const W=WORLDS[w];if(!W)return'';const d=wDone(n,w);let r=W.ranks[0][1];for(const[k,t]of W.ranks)if(d>=k)r=t;return r}
 function wReady(){const n=meN();if(!n?.side||!n.wopen)return 0;return WORLDS[n.side].npcs.filter(id=>{const m=npcMark(n,NPC_BY[id]);return m==='ready'||m==='new'}).length}
+const WLV={m:['السقاية عند الواحة','water'],t:['جني التمر في بستان الطبيعة','dates'],w:['الحطابة في بستان الطبيعة','wood'],c:['حفر الطين','clay'],i:['التعدين: نفق الحديد أو الفحم في المنجم','mine']};
+const WRES={m:['املأ القربة من «العمل» ← السقاية','water'],t:['اجنِ التمر من «العمل» ← جني التمر، أو العب قطف التمر','dates'],w:['احتطب من «العمل» ← الحطابة','wood'],c:['احفر من «العمل» ← حفر الطين','clay'],i:['ادخل المنجم ← نفق الحديد','mine'],o:['ادخل المنجم ← نفق الفحم','mine'],coin:['اكسب الدراهم من المهام اليومية، وطلبات القرية، وبيع السوق، وقطف التمر','shop']};
+const WSTH={he:['يكبر القلب حين تساعد قريتك: تبرّع للخزينة (+٣)، سلّم طلبات القرية في السوق (+٢)، ساعد جارك في بناء بيته (+٢)، واستلم مهامك اليومية (+٢).','vote'],
+  b:['تكبر القوة بالأعمال الثقيلة: الحطابة والسقاية والتعدين (+٢ كل مرة).','work'],h:['تكبر المهارة بحفر الطين (+٢ كل مرة).','clay'],w:['تكبر الفطنة بجني التمر وقطف التمر.','dates'],l:['الحظ يأتي من جوائز بعض المهام.','quests']};
+const WGO={water:()=>startWork('water'),dates:()=>startWork('dates'),wood:()=>startWork('wood'),clay:()=>startWork('clay'),mine:()=>{$('#drawer').hidden=true;markBar();enterMine()},
+  shop:()=>openP('shop',1),vote:()=>openP('vote',1),work:()=>openP('work',1),quests:()=>openP('quests',1)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wgo]');if(!b)return;const f=WGO[b.dataset.wgo];if(f)f()});
 function wNeeds(n){const W=WORLDS[n.side],nd=W.need,g=n.gate||{},rows=[];
-  for(const[k,v]of Object.entries(nd.lv))rows.push({t:`مستوى ${TRADES[k].n}`,have:jl(n.jobs[k]).L,need:v});
-  for(const[k,v]of Object.entries(nd.st))rows.push({t:`صفة ${STATS.find(s=>s.k===k).n}`,have:lvl(n.st[k]),need:v});
-  rows.push({t:'مهام يومية منجزة',have:num(n.qn),need:nd.q});
-  for(const[k,v]of Object.entries(nd.give))rows.push({t:`قربان البوابة: ${k==='coin'?'دراهم':RES[k]}`,have:num(g[k]),need:v,give:k,inv:num(n.inv[k])});
+  for(const[k,v]of Object.entries(nd.lv))rows.push({t:`مستوى ${TRADES[k].n}`,have:jl(n.jobs[k]).L,need:v,h:`ارفعه بالعمل في ${WLV[k]?.[0]||TRADES[k].n}. كل مرة تعطيك خبرة، والنسبة العالية في اللعبة تعطي خبرة أكثر.`,go:WLV[k]?.[1]||'work'});
+  for(const[k,v]of Object.entries(nd.st))rows.push({t:`صفة ${STATS.find(s=>s.k===k).n}`,have:lvl(n.st[k]),need:v,h:WSTH[k]?.[0]||'',go:WSTH[k]?.[1]});
+  rows.push({t:'مهام يومية منجزة',have:num(n.qn),need:nd.q,h:'افتح «المهام»، أنجز مهامك واضغط «استلم» لكل واحدة. خمس مهام جديدة كل يوم عند الثالثة عصراً.',go:'quests'});
+  for(const[k,v]of Object.entries(nd.give))rows.push({t:`قربان البوابة: ${k==='coin'?'دراهم':RES[k]}`,have:num(g[k]),need:v,give:k,inv:num(n.inv[k]),h:`${WRES[k]?.[0]||'اجمعها من «العمل»'}، ثم اضغط «قدّم». ما تقدّمه يبقى محفوظاً في البوابة، فلا تحتاج تجمعه كله مرة واحدة.`,go:WRES[k]?.[1]});
   return rows}
 function gateOffer(k){const n=meN();if(!n?.side||n.wopen)return;const need=WORLDS[n.side].need.give[k];if(!need)return;n.gate={...(n.gate||{})};
   const put=Math.min(need-num(n.gate[k]),num(n.inv[k]));if(put<=0){toast(`ليس معك ${k==='coin'?'دراهم':RES[k]} الآن. اجمع من «العمل».`);return}
@@ -1254,7 +1262,7 @@ function renderWorld(){const el=$('#worldP'),n=meN();if(!n){el.innerHTML='<p>ا�
   const W=WORLDS[n.side],d=wDone(n,n.side),tot=wTotal(n.side);
   let h=`<div class="wHead ${n.side}">${W.ic}<div><b>${W.n}</b><small>${W.where} · رتبتك: ${wRank(n)}</small><small>المهام المنجزة ${fmt(d)} من ${fmt(tot)}</small></div></div>`;
   if(!n.wopen){const rows=wNeeds(n),all=rows.every(r=>r.have>=r.need);
-    h+=`<p style="margin:0 0 6px">بوابة ${W.n} مغلقة. أكمل كل الشروط وقدّم القرابين لتنفتح.</p>`+rows.map(r=>`<div class="need ${r.have>=r.need?'ok':''}"><b>${r.t}</b>${r.give&&r.have<r.need?`<button class="btn sm" data-offer="${r.give}" ${r.inv?'':'disabled'}>قدّم (معك ${fmt(r.inv)})</button>`:'<span></span>'}<div class="sb"><i style="width:${Math.min(100,r.have/r.need*100)}%"></i></div><small>${fmt(Math.min(r.have,r.need))} / ${fmt(r.need)}</small></div>`).join('')+
+    h+=`<p style="margin:0 0 6px">بوابة ${W.n} مغلقة. أكمل كل الشروط وقدّم القرابين لتنفتح.</p>`+rows.map(r=>`<div class="need ${r.have>=r.need?'ok':''}"><b>${r.t}</b>${r.give&&r.have<r.need?`<button class="btn sm" data-offer="${r.give}" ${r.inv?'':'disabled'}>قدّم (معك ${fmt(r.inv)})</button>`:'<span></span>'}<div class="sb"><i style="width:${Math.min(100,r.have/r.need*100)}%"></i></div><small>${fmt(Math.min(r.have,r.need))} / ${fmt(r.need)}</small>${r.have<r.need&&r.h?`<div class="qhow whow"><span>💡 ${r.h}</span>${r.go?`<button class="btn sm ghost" data-wgo="${r.go}">اذهب</button>`:''}</div>`:''}</div>`).join('')+
       `<button class="btn" data-gopen style="margin-top:12px" ${all?'':'disabled'}>افتح بوابة ${W.n}</button>`}
   else h+=`<button class="btn" data-enter>ادخل ${W.n}</button><div style="margin-top:10px">${W.npcs.map(id=>{const q=NPC_BY[id],s=npcSt(n,id),m=npcMark(n,q);return`<div class="wNpc"><div><b>${q.n}${q.king?' (الملك)':''}</b><small>${s.i>=q.q.length?'أنهيت كل مهامه':`المهمة ${fmt(s.i+1)} من ${fmt(q.q.length)}${m==='ready'?' · جاهزة للتسليم':m==='new'?' · مهمة جديدة':''}`}</small></div><span></span></div>`}).join('')}</div>`;
   h+=`<h3 style="margin:16px 0 0">رُتب ${W.n}</h3><ul class="ranks">${W.ranks.map(([k,t])=>`<li class="${t===wRank(n)?'on':d>=k?'':'off'}">${t} · بعد ${fmt(k)} مهمة</li>`).join('')}</ul>`;
