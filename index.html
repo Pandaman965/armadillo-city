@@ -224,7 +224,7 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 .zb{border-color:var(--hair);background:var(--wool);box-shadow:3px 3px 0 var(--hair)}
 .btn{border-color:var(--hair);box-shadow:3px 3px 0 var(--hair)}
 /* panels are undyed wool in light and dark mode: pin their ink so text never fades into the wool */
-.drawer,.box,.info,.loom,.tbar,.talk .btn.ghost{--ink:#1d1510;--mute:#6d5537;--line:#cdb88f;--bg:#ebdfc4;--card:#f3ead6;--accent:#8e1f22;--accent-ink:#fbf3e2;color:#1d1510;color-scheme:light}
+.drawer,.box,.info,.loom,.tbar{--ink:#1d1510;--mute:#6d5537;--line:#cdb88f;--bg:#ebdfc4;--card:#f3ead6;--accent:#8e1f22;--accent-ink:#fbf3e2;color:#1d1510;color-scheme:light}
 @media(max-width:600px){.loom>*{padding:3px 9px}.stamp{font-size:19px}.hourP b{font-size:28px}.weave i{width:5px}.weave{height:16px}.drawer{top:150px}.tbar{padding:14px 3px 6px;width:100%;box-sizing:border-box;justify-content:center}.tbar .tb{min-width:0;flex:1 1 0;padding-inline:1px}}
 .gIntro h2{font-size:28px;margin-bottom:6px}.gi-lead{margin:0 0 12px}
 .gi-col{padding:10px 12px;margin:0 0 8px;border:3px solid var(--hair)}.gi-col>b{font:700 17px "Reem Kufi",sans-serif}
@@ -634,7 +634,7 @@ function drawWorld(){const set=builtSet(village),today=dayId(),{votes}=sumDay(to
     if(b.id==='palms'){if(on||gh){items.push({d:b.gx+b.gy+5,s:`<g ${gh?'opacity=".4"':''}>${BLD.palms(b.gx,b.gy).s}</g>`})}LABELS.push({p:P(POND.x,POND.y),h:16,t:on?b.n:gh?tag:'الواحة',acc:gh});continue}
     if(on||gh){const o=BLD[b.id](b.gx,b.gy);items.push({d:b.gx+b.gy,s:`<g ${gh?'opacity=".4"':''}>${o.s}</g>`});LABELS.push({p:P(b.gx,b.gy),h:o.h,t:tag,acc:gh});if(on)TARGETS.push([b.gx+b.r+.5,b.gy+.5])}
     else{const a=b.r*.9;items.push({d:-99,s:poly([P(b.gx-a,b.gy-a),P(b.gx+a,b.gy-a),P(b.gx+a,b.gy+a),P(b.gx-a,b.gy+a)],'#e3c088','stroke="#8a6a3c" stroke-width="4" stroke-dasharray="12 10"')})}}
-  items.push({d:0,s:hearth()});LABELS.push({p:P(0,0),h:34,t:'الموقد'});LABELS.push({p:P(PIT.x,PIT.y),h:20,t:'حفرة الطين',minor:1});LABELS.push({p:P(GROVE.x,GROVE.y),h:70,t:'🌴 بستان الطبيعة',acc:false});LABELS.push({p:P(-25.099999999999998,10.5),h:30,t:'الحطب',minor:1});LABELS.push({p:P(-28.5,13.3),h:76,t:'التمر',minor:1});LABELS.push({p:P(MINE.x-.6,MINE.y+1.2),h:64,t:'المنجم'});LABELS.push({p:P(0,-34),h:118,t:'بوابة جوبيتر'});LABELS.push({p:P(0,34),h:40,t:'بوابة الجحيم'});LABELS.push({p:P(MINE.x-2.8,MINE.y+1.2),h:22,t:'الحديد',minor:1});LABELS.push({p:P(MINE.x+.9,MINE.y+2.6),h:22,t:'الفحم',minor:1});
+  items.push({d:0,s:hearth()});LABELS.push({p:P(0,0),h:34,t:'الموقد'});LABELS.push({p:P(PIT.x+1.6,PIT.y-1.5),h:16,t:'حفرة الطين',minor:1});LABELS.push({p:P(GROVE.x,GROVE.y),h:70,t:'🌴 بستان الطبيعة',acc:false});LABELS.push({p:P(-25.099999999999998,10.5),h:30,t:'الحطب',minor:1});LABELS.push({p:P(-28.5,13.3),h:76,t:'التمر',minor:1});LABELS.push({p:P(MINE.x-.6,MINE.y+1.2),h:64,t:'المنجم'});LABELS.push({p:P(0,-34),h:118,t:'بوابة جوبيتر'});LABELS.push({p:P(0,34),h:40,t:'بوابة الجحيم'});LABELS.push({p:P(MINE.x-2.8,MINE.y+1.2),h:22,t:'الحديد',minor:1});LABELS.push({p:P(MINE.x+.9,MINE.y+2.6),h:22,t:'الفحم',minor:1});
   {const mn=meN();for(const q of NPCS){if(q.hide)continue;const m=npcMark(mn,q),hot=m==='new'||m==='ready';LABELS.push({p:P(q.x,q.y),h:q.tall||(q.pet?26:46),t:q.n,minor:!hot,acc:hot,fn:()=>{const k=npcMark(meN(),q);return k==='ready'?`${q.n} ✓`:k==='new'?`${q.n} !`:q.n}})}}
   HOME={};FIRES=[];Object.entries(people).sort((a,b)=>(a[1].joined||0)-(b[1].joined||0)).slice(0,SLOTS.length).forEach(([id,raw],i)=>{const[x,y]=SLOTS[i],p=norm(raw),lv=effLv(id,raw),bd=building(id,raw);
     HOME[id]=[x+1.15,y+1.15];items.push({d:x+y,s:vhouse(x,y,lv,CLOTH[p.look.c],hash(id))+(bd?scaffold(x,y,lv>=3?1:.9,lv>=3?44:30):'')});
@@ -789,7 +789,7 @@ const NPCS_ALL=[
  q:[{t:'احفر الطين مرتين. احمد يبني ومحمد يعطي أوامر',ev:'work:clay',n:2,rw:{coin:12,xp:['c',10]}},{t:'احتطب مرتين. احمد يقول خشب، ومحمد يقول بعد خشب',ev:'work:wood',n:2,rw:{coin:12,xp:['w',10]}},{t:'هات لهم ٨ خشب و٨ طين يبنون بيت… لشخصين',give:{w:8,c:8},rw:{coin:30}}]},
 {id:'hound',n:'hound of hell',x:26.2,y:-20.6,look:{s:1,c:6,h:2},hi:'(يطالعك بنظرة حادة من كرسيه الأحمر) شتبي؟ طريق المنجم تحت حراستي.',bye:'hound of hell يبتسم أخيراً… نص ابتسامة. صرت من جماعته.',
  q:[{t:'اشتغل في المنجم مرتين، وهو يراقبك',ev:'mine',n:2,rw:{coin:15,xp:['i',10]}},{t:'هات له ٤ فحم، يقول الجو بارد',give:{o:4},rw:{coin:15,st:['b',3]}},{t:'٤ مرات في المنجم وتصير من جماعته',ev:'mine',n:4,rw:{coin:25,inv:{i:4}}}]},
-{id:'rico',n:'rico',x:-6.2,y:-18.0,pet:'cat',hi:'ريكو (رجوله ملطّخة طين ويخبي شي ورا ظهره): مياو… أنا؟ ما سويت شي! بس… عندي مقلب للحاكم، تبي تساعدني؟',bye:'ريكو: المقلب نجح والحاكم يدوّر علينا! أنا ما أعرفك… مياو.',
+{id:'rico',n:'rico',x:-8.65,y:-19.25,dig:1,port:'rico_mud',pet:'cat',hi:'ريكو (يطلع من الحفرة ووجهه كله طين، ويخبي شي ورا ظهره): مياو… أنا؟ ما سويت شي! بس… عندي مقلب للحاكم، تبي تساعدني؟',bye:'ريكو: المقلب نجح والحاكم يدوّر علينا! أنا ما أعرفك… مياو.',
  q:[{t:'اجنِ التمر ٣ مرات، بنخبيه عن الحاكم',ev:'work:dates',n:3,rw:{coin:12,xp:['t',10]}},{t:'اجمع ١٥ تمرة، نحتاجها للمقلب الكبير',ev:'gain:t',n:15,rw:{coin:15}},{t:'العب قطف التمر مرتين وشتّت انتباه العقارب',ev:'play',n:2,rw:{coin:20,luck:10}}]},
 {id:'lars',n:'Lars',x:10.6,y:0.9,pet:'karawan',hi:'(كروان أليف بوجه أصفر وخدود برتقالية يرفع قنزعته) صفّووور! أنا طير البيت المدلّل… لا تسألني، اسأل علي.',bye:'لارس يصفّر ويرفع قنزعته من الفرح: صرت من أهل البيت!',
  q:[{t:'بِع ٥ أشياء في السوق',ev:'sell',n:5,rw:{coin:10}},{t:'اجمع ١٢ خشباً من العمل',ev:'gain:w',n:12,rw:{coin:15,xp:['w',10]}},{t:'احصل على ٨٥٪ أو أكثر في العمل مرتين',ev:'perf',n:2,rw:{coin:25,luck:10}}]},
@@ -807,7 +807,15 @@ NPCS_ALL.push({id:'yota',n:'yota الحتوته',x:MINE.x,y:MINE.y,pet:'yota',ta
 const NPC_OFF=new Set(['goat','ustaz','am','hound','hail','heaven','yota']);
 const NPCS=NPCS_ALL.filter(q=>!NPC_OFF.has(q.id));
 const NPC_BY=Object.fromEntries(NPCS_ALL.map(q=>[q.id,q]));
-function drawNpc(x,q,sx,sy,t){const b=Math.floor((t+hash(q.id)%997)/650)%2;if(q.pet){const c=PETS[q.pet];if(q.pet2){const d=PETS[q.pet2];x.drawImage(c,sx-c.width,sy-c.height+1-b);x.drawImage(d,sx+1,sy-d.height+1-(1-b));return}x.drawImage(c,sx-Math.floor(c.width/2),sy-c.height+1-b);return}
+function drawNpc(x,q,sx,sy,t){const b=Math.floor((t+hash(q.id)%997)/650)%2;
+  if(q.dig&&PETS[q.pet]){const c=PETS[q.pet],k=Math.floor(t/170)%4,dip=k===1||k===2?1:0,fl=Math.floor(t/2600)%2;
+    x.fillStyle='#6e3a20';x.fillRect(sx-7,sy-1,14,2);x.fillStyle='#8f5530';x.fillRect(sx-5,sy-2,10,1);
+    x.save();x.translate(sx,sy+dip);if(fl)x.scale(-1,1);x.drawImage(c,-Math.floor(c.width/2),-c.height+1);x.restore();
+    const C=['#f1d3a4','#e3b47a','#d99a62','#f6e1bb'];
+    for(let i=0;i<7;i++){const pp=((t/620)+i/7)%1,dir=(i%2?1:-1)*(fl?-1:1),hx=sx-dir*5;
+      const px=hx-dir*(1+pp*11+(i%3)),py=sy-3-Math.sin(pp*Math.PI)*(11+(i%3)*4);x.fillStyle=C[i%4];x.fillRect(Math.round(px),Math.round(py),i%3?2:3,2)}
+    return}
+  if(q.pet){const c=PETS[q.pet];if(q.pet2){const d=PETS[q.pet2];x.drawImage(c,sx-c.width,sy-c.height+1-b);x.drawImage(d,sx+1,sy-d.height+1-(1-b));return}x.drawImage(c,sx-Math.floor(c.width/2),sy-c.height+1-b);return}
   x.drawImage(sprite(q.look,0),sx-4-(q.look2?4:0),sy-13-b);if(q.look2)x.drawImage(sprite(q.look2,0),sx+1,sy-13-(1-b))}
 const npcSt=(n,id)=>{const s=n?.npc?.[id];return{i:num(s?.i),a:!!s?.a,c:num(s?.c)}};
 function npcProg(n,q,s){const qq=q.q[s.i];if(!qq)return{done:true};if(qq.give){const have=Object.entries(qq.give).map(([k,v])=>[k,v,Math.min(v,num(n.inv[k]))]);return{qq,have,ok:have.every(h=>h[2]>=h[1])}}return{qq,c:Math.min(qq.n,s.c),ok:s.c>=qq.n}}
@@ -834,7 +842,7 @@ function npcInfo(id,pre=''){const q=NPC_BY[id],n=meN();if(!q)return;let text=q.h
     else{text=pre+'لا تنسَ اللي اتفقنا عليه: '+qq.t+'.';sub=`${head} · التقدّم ${progTxt(pr)}`}}}
   showTalk(q,text,sub,btn)}
 function showTalk(q,text,sub,btn){$('#info').hidden=true;$('#drawer').hidden=true;markBar();const t=$('#talk'),el=$('#tkText'),a=$('#tkA'),sb=$('#tkSub'),mo=$('#tkMore');
-  const ks=q.pet2?[q.pet,q.pet2]:[q.id],key=ks.join('+');if(t.dataset.k!==key||t.hidden){t.dataset.k=key;$('#tkPort').innerHTML=ks.map(k=>`<img src="img/${k}.png?v=3" alt="">`).join('')}
+  const ks=q.pet2?[q.pet,q.pet2]:[q.port||q.id],key=ks.join('+');if(t.dataset.k!==key||t.hidden){t.dataset.k=key;$('#tkPort').innerHTML=ks.map(k=>`<img src="img/${k}.png?v=3" alt="">`).join('')}
   $('#tkName').textContent=q.n;a.hidden=true;a.onclick=null;sb.hidden=true;sb.textContent=sub;mo.hidden=false;t.hidden=false;clearInterval(TT);
   TDONE=()=>{clearInterval(TT);TDONE=null;el.textContent=text;sb.hidden=!sub;mo.hidden=true;if(btn){a.textContent=btn[0];a.onclick=btn[1];a.hidden=false;a.focus()}else $('#tkX').focus()};
   if(still){TDONE();return}let i=0;el.textContent='';TT=setInterval(()=>{i+=2;el.textContent=text.slice(0,i);if(i>=text.length)TDONE?.()},30)}
