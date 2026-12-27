@@ -14,7 +14,7 @@
    LAYOUT: title strip, full-width scene, then cards for treasury, vote, mini-game, invite, people, log */
 :root{color-scheme:light dark;
 --bg:light-dark(#f1d9a8,#1a120b);--card:light-dark(#fbf1dc,#2a1d12);--ink:light-dark(#2a1a0e,#f3e6cf);--mute:light-dark(#7a5a3c,#c2a888);
---line:light-dark(#e2c693,#4a3622);--accent:light-dark(#0e8f86,#3cc4b9);--accent-ink:light-dark(#fff,#0b1d1b);
+--line:light-dark(#e2c693,#4a3622);--accent:light-dark(#8e1f22,#d9574e);--accent-ink:light-dark(#fbf3e2,#1a0d0b);
 --sky1:light-dark(#f6e3b8,#0f1a1c);--sky2:light-dark(#f0ac6c,#3a3326);--sun:light-dark(#fff3c4,#f4efe0);
 --dune1:light-dark(#e1aa62,#5a4630);--dune2:light-dark(#eac28a,#3e3426);--sand:light-dark(#e8c588,#4a3a28);
 --clay:light-dark(#c98b55,#9c6a42);--clay-l:light-dark(#dba673,#b07c50);--wood:light-dark(#6b3f1f,#4a2a14);--dark:#3a2414;
@@ -30,12 +30,12 @@ h1{font-size:clamp(32px,5vw,48px)}.sub{margin:4px 0 0;color:var(--mute)}
 .stage{position:relative;background:#d9b06f;height:100vh;height:100dvh;overflow:hidden}
 body{overflow:hidden}
 .mtop{position:absolute;top:10px;inset-inline:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:2}#mhud{display:contents}
-.pill.ttl{font:700 18px "Reem Kufi",sans-serif;background:#0e8f86;color:#fff}.pill b{font-variant-numeric:tabular-nums}
+.pill.ttl{font:700 18px "Reem Kufi",sans-serif;background:#8e1f22;color:#fff}.pill b{font-variant-numeric:tabular-nums}
 .stage .status{flex-basis:100%;margin-inline:auto;max-width:520px;border:3px solid #5e3b1e;box-shadow:3px 3px 0 #5e3b1e;font-size:14px;padding:6px 12px}
 .toast{flex-basis:100%;margin-inline:auto;max-width:520px;background:#3a2414;color:#fbf1dc;border:3px solid #fbf1dc;box-shadow:3px 3px 0 #5e3b1e;padding:8px 16px;font-weight:700;max-width:calc(100% - 20px);text-align:center}
 .tbar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:3}
 .tb{position:relative;display:grid;justify-items:center;gap:2px;min-width:62px;min-height:58px;padding:6px 8px;background:#fbf1dc;color:#3a2414;border:3px solid #5e3b1e;box-shadow:3px 3px 0 #5e3b1e;font:700 13px Tajawal,sans-serif;cursor:pointer}
-.tb svg{width:24px;height:24px}.tb.main{background:#0e8f86;color:#fff}.tb.on{background:#f3d9a0;transform:translate(2px,2px);box-shadow:1px 1px 0 #5e3b1e}
+.tb svg{width:24px;height:24px}.tb.main{background:#8e1f22;color:#fff}.tb.on{background:#f3d9a0;transform:translate(2px,2px);box-shadow:1px 1px 0 #5e3b1e}
 .tb:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tb em{position:absolute;top:-8px;inset-inline-end:-8px;min-width:22px;height:22px;background:#e8742a;color:#fff;border:2px solid #5e3b1e;font:700 12px/18px Tajawal;font-style:normal}
 .tb em:empty{display:none}.dot{position:absolute;top:-6px;inset-inline-end:-6px;width:14px;height:14px;background:#e8742a;border:2px solid #5e3b1e}
@@ -50,7 +50,7 @@ body{overflow:hidden}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .map canvas{filter:brightness(.68) saturate(.85) hue-rotate(-8deg)}}
 #lbl{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;left:0;top:0;background:#fbf1dc;color:#3a2414;border:2px solid #5e3b1e;border-radius:0;box-shadow:2px 2px 0 #5e3b1e;padding:1px 8px;font:700 13px/1.5 Tajawal,sans-serif;white-space:nowrap;will-change:transform}
-.lb.acc{background:#0e8f86;color:#fff}
+.lb.acc{background:#8e1f22;color:#fff}
 .mhud{position:absolute;top:12px;inset-inline-start:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
 .pill{display:inline-flex;align-items:center;gap:6px;background:#fbf1dc;color:#3a2414;border:3px solid #5e3b1e;box-shadow:3px 3px 0 #5e3b1e;padding:4px 12px;font-weight:700;font-size:15px;white-space:nowrap}
 .pill svg{width:18px;height:18px}
@@ -112,11 +112,11 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 .wkc{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffe08a,#f0b429 60%,#c9870f);border:4px solid #7a4f1a;box-shadow:inset 0 0 0 4px #f7cf55,0 3px 0 #5e3b1e}.wkc svg{width:36px;height:36px}
 .wkl{position:relative;margin-top:-13px;background:#3a2414;color:#fbf1dc;font:700 12px/1.7 Tajawal,sans-serif;padding:0 6px;border:2px solid #f0b429;white-space:nowrap;display:inline-flex;align-items:center;gap:2px}.wkl svg{width:11px;height:11px}
 .wkn{font-size:12px;font-weight:700;margin-top:3px;color:var(--mute)}
-.wk.job .wkc{box-shadow:inset 0 0 0 4px #f7cf55,0 0 0 4px #0e8f86,0 3px 0 #5e3b1e}
+.wk.job .wkc{box-shadow:inset 0 0 0 4px #f7cf55,0 0 0 4px #8e1f22,0 3px 0 #5e3b1e}
 .wk:disabled{opacity:.45;cursor:not-allowed}.wk:focus-visible .wkc{outline:3px solid var(--accent);outline-offset:3px}.wk:active .wkc{transform:translateY(2px)}
 .jobs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .jobb{all:unset;cursor:pointer;display:grid;gap:2px;padding:10px;border:3px solid #5e3b1e;background:var(--bg);box-shadow:3px 3px 0 #5e3b1e}.jobb b{font-size:16px}
-.jobb.on{background:#0e8f86;color:#fff}.jobb small{font-size:12px;opacity:.85;line-height:1.4}.jobb:focus-visible{outline:3px solid var(--accent)}
+.jobb.on{background:#8e1f22;color:#fff}.jobb small{font-size:12px;opacity:.85;line-height:1.4}.jobb:focus-visible{outline:3px solid var(--accent)}
 .stat{display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .stat .sic{grid-row:1/4;grid-column:1}.stat b{grid-column:2;grid-row:1;font-size:17px;line-height:1.3}.stat small{grid-column:2;grid-row:2;color:var(--mute);font-size:13px;line-height:1.3}
 .stat .sb{grid-column:2;grid-row:3;max-width:190px}.stat .sn{grid-column:3;grid-row:1/4;font:700 28px "Reem Kufi",sans-serif}
@@ -128,13 +128,13 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 .invg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}.iv{display:grid;justify-items:center;padding:8px 2px;background:var(--bg);border:2px solid var(--line)}
 .iv svg{width:24px;height:24px}.iv b{font:700 18px "Reem Kufi",sans-serif}.iv small{font-size:12px;color:var(--mute)}
 .coins{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;margin:6px 0 10px}.coins svg{width:28px;height:28px}.coins b{font:700 30px "Reem Kufi",sans-serif}
-.seg{display:flex;margin-bottom:6px}.seg button{min-height:38px;min-width:54px;border:3px solid #5e3b1e;background:var(--bg);color:var(--ink);font:700 15px Tajawal,sans-serif;cursor:pointer;margin-inline-end:-3px}.seg button.on{background:#0e8f86;color:#fff}
+.seg{display:flex;margin-bottom:6px}.seg button{min-height:38px;min-width:54px;border:3px solid #5e3b1e;background:var(--bg);color:var(--ink);font:700 15px Tajawal,sans-serif;cursor:pointer;margin-inline-end:-3px}.seg button.on{background:#8e1f22;color:#fff}
 .shop{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.shop small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
 .don{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.don .btn svg{width:16px;height:16px;vertical-align:-3px}
 .pill svg{width:18px;height:18px}
 .maker{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
 #jPrev{width:90px;height:140px;image-rendering:pixelated;background:#efd39f;border:3px solid #5e3b1e;padding:8px;box-sizing:content-box}
-.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:38px;height:38px;border:3px solid #5e3b1e;cursor:pointer;padding:0}.sw button.on{outline:3px solid #0e8f86;outline-offset:2px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:38px;height:38px;border:3px solid #5e3b1e;cursor:pointer;padding:0}.sw button.on{outline:3px solid #8e1f22;outline-offset:2px}
 .box{border-radius:0;border:3px solid #5e3b1e;box-shadow:5px 5px 0 #5e3b1e}
 @media(max-width:600px){.maker{grid-template-columns:1fr}#jPrev{margin-inline:auto;width:72px;height:112px}.tbar{gap:4px}.tb{min-width:52px;font-size:12px}}
 .tag{font-size:11px;font-weight:700;background:#e9c46a;color:#3a2414;border:2px solid #5e3b1e;padding:0 5px;margin-inline-start:4px;white-space:nowrap}
@@ -183,13 +183,47 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 .need{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
 .need b{font-size:15px}.need .sb{grid-column:1/-1;max-width:none}.need small{color:var(--mute);font-size:12px}.need.ok b::after{content:" ✓";color:#2e7d32}
 .ranks{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.ranks li{padding:6px 10px;background:var(--bg);border:2px solid var(--line);font-size:14px}
-.ranks li.on{border-color:#0e8f86;font-weight:700}.ranks li.off{opacity:.55}
+.ranks li.on{border-color:#8e1f22;font-weight:700}.ranks li.off{opacity:.55}
 .wNpc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.wNpc small{display:block;color:var(--mute);font-size:12px}
 #wdc{display:block;width:100%;aspect-ratio:240/150;image-rendering:pixelated;image-rendering:crisp-edges;border:3px solid #5e3b1e;cursor:pointer;background:#111}
 .tbar{max-width:calc(100% - 12px);overflow-x:auto;padding-top:10px;scrollbar-width:none}
 @media(max-width:600px){.sides{grid-template-columns:1fr}}
 #mnc,#vtc{display:block;width:100%;aspect-ratio:240/150;image-rendering:pixelated;image-rendering:crisp-edges;border:3px solid #5e3b1e;cursor:pointer;background:#111}
 #mnInfo .need{max-width:520px}
+
+/* ---- Sadu interface (patch8) ---- */
+:root{--wool:#f3ead6;--hair:#1d1510;--madder:#8e1f22;--hour:#e9a23b;--hour-ink:#1d1510;--sadu:none;--saduS:none}
+.mtop{top:0;inset-inline:0;gap:6px;flex-direction:column;align-items:stretch}
+.loom{display:flex;align-items:stretch;flex-wrap:wrap;gap:0;background:var(--sadu) top left/auto 12px repeat-x,var(--sadu) bottom left/auto 12px repeat-x,var(--wool);padding:12px 0;box-shadow:0 3px 0 var(--hair);pointer-events:auto;image-rendering:pixelated}
+.loom>*,.loom .enW,.loom .lp,.loom .tre{display:flex;align-items:center;gap:8px;padding:4px 14px;border-inline-start:3px solid var(--hair);color:var(--hair);font-weight:700}
+.loom>*:first-child{border:0}.loom .tre svg{width:18px;height:18px}
+.stamp{font:700 25px/1 "Reem Kufi",sans-serif;color:var(--madder);transform:rotate(-2.5deg) translateY(1px);letter-spacing:-.5px;padding-inline:18px 14px;text-shadow:1px 0 0 #8e1f2255,-1px 1px 0 #8e1f2233}
+.hourP{background:var(--hour);color:var(--hour-ink);gap:10px;padding-inline:16px;margin-block:-2px}
+.hourP b{font:700 36px/1 "Reem Kufi",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.hourP .hp{display:grid;line-height:1.15}.hourP .hp span{font-size:14px}.hourP .hp small{font-size:11.5px;font-weight:700;opacity:.85}
+.weave{display:flex;gap:2px;height:20px;padding:2px 3px;background:var(--hair)}
+.weave i{width:6px;background:var(--wool) linear-gradient(90deg,transparent 2px,#c9b892 2px 3px,transparent 3px 5px,#c9b892 5px 6px,transparent 6px)}
+.weave i.w{background:repeating-linear-gradient(0deg,var(--c,#8e1f22) 0 2px,#5e1214 2px 3px)}
+.enW{gap:10px}.enW .en-n{font:700 18px/1 "Reem Kufi",sans-serif;font-variant-numeric:tabular-nums}
+.enW svg,.loom .lp svg{width:18px;height:18px}
+.loom .lp{gap:5px;font-size:15px;white-space:nowrap}.loom .tre{font-size:14px;gap:10px;flex-wrap:wrap}.loom .tre>span{display:inline-flex;align-items:center;gap:3px}
+.loom .tre small{font-size:11px;color:#6d5537;font-weight:700}
+.stage .status,.toast{align-self:center;width:min(560px,calc(100% - 20px));max-width:none}
+.stage .status{background:var(--hair);color:var(--wool);border:0;box-shadow:none;outline:3px solid var(--hair);background-image:var(--saduS);background-repeat:repeat-x;background-size:auto 6px;background-position:bottom;padding-bottom:12px}
+.toast{background:var(--madder);color:var(--wool);border:3px solid var(--hair);box-shadow:3px 3px 0 var(--hair)}
+.tbar{bottom:0;padding:16px 14px 8px;gap:5px;background:var(--sadu) top left/auto 12px repeat-x;image-rendering:pixelated}
+.tb{background:var(--wool);color:var(--hair);border-color:var(--hair);box-shadow:3px 3px 0 var(--hair)}
+.tb.main{background:var(--madder);color:var(--wool)}.tb.on{background:#e6c98d;box-shadow:1px 1px 0 var(--hair)}
+.tb em,.dot{background:#d8641c;border-color:var(--hair)}
+.drawer,.box,.info{border-color:var(--hair);box-shadow:4px 4px 0 var(--hair)}
+.drawer{top:90px;background:var(--sadu) top left/auto 14px repeat-x,var(--wool);padding-top:20px}
+.box{background:var(--sadu) top left/auto 14px repeat-x,var(--wool);padding-top:30px}
+.info{background:var(--saduS) bottom left/auto 6px repeat-x,var(--wool);padding-bottom:16px}
+.lb{border-color:var(--hair);box-shadow:2px 2px 0 var(--hair);background:var(--wool)}.lb.acc{background:var(--madder);color:var(--wool)}
+.zbtns,.info{bottom:96px}
+.zb{border-color:var(--hair);background:var(--wool);box-shadow:3px 3px 0 var(--hair)}
+.btn{border-color:var(--hair);box-shadow:3px 3px 0 var(--hair)}
+@media(max-width:600px){.loom>*{padding:3px 9px}.stamp{font-size:19px}.hourP b{font-size:28px}.weave i{width:5px}.weave{height:16px}.drawer{top:150px}.tbar{padding:14px 3px 6px;width:100%;box-sizing:border-box;justify-content:center}.tbar .tb{min-width:0;flex:1 1 0;padding-inline:1px}}
 </style>
 <script>
 /* website build: stands in for Claude's shared database with this browser's own storage */
@@ -209,7 +243,7 @@ window.claude={use:async n=>n==='db'?db:n==='user'?user:null};})();
 <body>
 <section class="stage">
   <div class="map" id="map" aria-label="خريطة مدينة ارماديلو: اسحب للتنقل، وكبّر بالعجلة أو بإصبعين"><canvas id="mapc"></canvas><div id="lbl"></div></div>
-  <div class="mtop"><span class="pill ttl">Armadillo City</span><div id="mhud"></div><span class="pill"><span id="dayN"></span> · <b id="cd" dir="ltr">--:--</b><small class="tag">اليوم التالي يبدأ ١٥:٠٠</small></span><div class="status" id="status" hidden></div><div class="toast" id="toast" hidden></div></div>
+  <div class="mtop"><div class="loom"><span class="stamp">Armadillo City</span><span class="hourP" id="hourP"><b id="cd" dir="ltr">--:--</b><span class="hp"><span id="dayN"></span><small>اليوم التالي يبدأ ١٥:٠٠</small></span></span><div id="mhud" style="display:contents"></div></div><div class="status" id="status" hidden></div><div class="toast" id="toast" hidden></div></div>
   <div class="zbtns"><button class="zb" id="zin" aria-label="تكبير">+</button><button class="zb" id="zout" aria-label="تصغير">−</button><button class="zb" id="zhome" aria-label="العودة إلى الموقد"><svg viewBox="0 0 24 24" width="22" height="22" shape-rendering="crispEdges"><path d="M10 3h4v4h-4zM10 17h4v4h-4zM3 10h4v4H3zM17 10h4v4h-4zM10 10h4v4h-4z" fill="currentColor"/></svg></button></div>
   <div class="info" id="info" hidden><b id="infoT"></b><p id="infoP"></p><button class="btn sm" id="infoA" hidden></button></div>
   <nav class="tbar" aria-label="أدوات القرية" id="tbar"></nav>
@@ -621,7 +655,7 @@ $('#playBtn').onclick=()=>{const me=people[myId];if(me&&(td(me).p||0)>=3){toast(
 function renderBar(){const raw=people[myId],t=td(raw);$('#voteDot').hidden=!raw||!!t.v;$('#playsB').textContent=raw?fmt(Math.max(0,3-(t.p||0))):'';$('#enB').textContent=raw?fmt(energy(norm(raw))):'';const qr=raw?qReady()+npcReady():0;$('#qB').textContent=qr?fmt(qr):'';const wr=raw?wReady():0;$('#wB').textContent=wr?fmt(wr):''}
 function hud(){renderBar();const today=dayId(),{r}=sumDay(today),tr=village?.treasury||{},start=village?.start??(village?(village.last+1):today),n=meN();
   $('#dayN').textContent=`اليوم ${fmt(today-start+1)}`;
-  $('#mhud').innerHTML=(n?`<span class="pill">${PI.bolt}${fmt(energy(n))}/${fmt(maxE(n))}</span><span class="pill">${PI.coin}${fmt(n.inv.coin)}</span>`:'')+`<span class="pill" title="خزينة القرية">${RK.map(k=>`${ICON[k]}${fmt((Number(tr[k])||0)+r[k])}`).join(' ')}</span>`}
+  $('#mhud').innerHTML=(n?`<span class="enW" title="الطاقة">${PI.bolt}${weaveHTML(energy(n),maxE(n))}<span class="en-n">${fmt(energy(n))}/${fmt(maxE(n))}</span></span><span class="lp">${PI.coin}${fmt(n.inv.coin)}</span>`:'')+`<span class="tre" title="خزينة القرية"><small>الخزينة</small>${RK.map(k=>`<span>${ICON[k]}${fmt((Number(tr[k])||0)+r[k])}</span>`).join('')}</span>`}
 function tap(e){const m=$('#map'),r=m.getBoundingClientRect(),c=mc(),s=r.width/c.width,ox=Math.round(c.width/2-cam.x),oy=Math.round(c.height/2-cam.y);
   const ax=(e.clientX-r.left)/s-ox,ay=(e.clientY-r.top)/s-oy,X=ax*ART+X0,Y=ay*ART+Y0,[gx,gy]=toGrid(X,Y),box=$('#info');let hit=null,best=-1e9;
   const tryHit=(k,cx,cy,rw,h,d)=>{if(Math.abs(X-cx)<rw&&Y>cy-h&&Y<cy+rw*.6&&d>best){best=d;hit=k}};
@@ -840,6 +874,37 @@ function render(){const today=dayId(),raw=people[myId],n=meN(),set=builtSet(vill
   const lg=village?.log||[],ln=e=>BY[e.b]?.n||'';$('#log').innerHTML=lg.length?lg.map(e=>`<li>${e.k==='start'?`فاز «${ln(e)}» وبدأ بناؤه`:e.k==='done'?`اكتمل بناء «${ln(e)}»`:e.k==='short'||e.ok===false?`فاز «${ln(e)}» بالتصويت لكن الخزينة لم تكفِ، فبقيت الموارد للغد`:`بُني «${ln(e)}»`}<small>${dayLabel(e.d)}</small></li>`).join(''):'<li>لم يُبنَ شيء بعد. أول مبنى يبدأ بعد أول تصويت.<small>القرية تبدأ بموقد وخيام.</small></li>'}
 let tn=0;
 const clockF=new Intl.DateTimeFormat('ar-KW',{timeZone:'Asia/Kuwait',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+
+/* ---- Sadu loom (patch8): bands woven by a seeded script, so motifs drift like a hand loom ---- */
+const SADU=(()=>{
+  let sd=(Date.now()/864e5|0)*7919%2147483647||11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  const RED=['#8e1f22','#9a2724','#84201f','#a3302a'],HAIR='#1d1510',WOOL='#f1e6cf',WOOL2='#e6d8b9',OR='#cf6a1d',GR='#3f5a2a';
+  function band(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle=HAIR;x.fillRect(0,0,W,H);
+    const mid=H-4,top=2;let px=0,lot=0;
+    while(px<W){const w=8+Math.floor(rnd()*6),kind=rnd(),g=RED[lot%RED.length];if(rnd()<.35)lot++;
+      x.fillStyle=g;x.fillRect(px,top,w,mid);
+      const fg=rnd()<.7?WOOL:(rnd()<.6?OR:GR),cx=px+w/2,hh=mid/2;
+      for(let r=0;r<mid;r++){const d=Math.abs(r+.5-hh),y=top+r;
+        if(kind<.45){const half=Math.max(0,Math.round((hh-d)*(w/2)/hh));x.fillStyle=fg;x.fillRect(Math.round(cx-half),y,half*2,1);
+          if(half>2){x.fillStyle=g;x.fillRect(Math.round(cx-half+2),y,Math.max(0,half*2-4),1)}}
+        else if(kind<.8){const half=Math.round((r/mid)*(w/2));x.fillStyle=fg;x.fillRect(Math.round(cx-half),y,half*2,1)}
+        else{if(r%3===0){x.fillStyle=fg;x.fillRect(px+1,y,w-2,1)}}}
+      x.fillStyle=HAIR;x.fillRect(px+w-1,top,1,mid);px+=w}
+    for(let i=0;i<W;i+=2){x.fillStyle=(i/2)%2?WOOL:WOOL2;x.fillRect(i,0,1,1);x.fillRect(i+1,H-1,1,1)}
+    for(let i=0;i<W*H/40;i++){const a=Math.floor(rnd()*W),b=Math.floor(rnd()*H);x.fillStyle='rgba(0,0,0,.14)';x.fillRect(a,b,1,1)}
+    return c.toDataURL()}
+  function strip(W){const c=document.createElement('canvas');c.width=W;c.height=2;const x=c.getContext('2d');
+    for(let i=0;i<W;i++){x.fillStyle=(Math.floor(i/(2+(i%7===0)))%2)?RED[(i>>4)%4]:WOOL;x.fillRect(i,0,1,1);x.fillStyle=(i%4<2)?HAIR:WOOL;x.fillRect(i,1,1,1)}
+    return c.toDataURL()}
+  try{const R=document.documentElement.style;R.setProperty('--sadu',`url(${band(360,5*3)})`);R.setProperty('--saduS',`url(${strip(240)})`)}catch(e){}
+  return{RED}})();
+function weaveHTML(e,m){let h='';const R=SADU.RED;for(let i=0;i<m;i++){const c=R[(i*3+(i>>2))%R.length];h+=i<e?`<i class="w" style="--c:${c}"></i>`:'<i></i>'}return`<span class="weave" aria-hidden="true">${h}</span>`}
+/* the clock plate takes Kuwait's sky colour at this hour; the day starts at asr (15:00) */
+const HOURS=[[0,'#1c2140','#efe4cc'],[4,'#4b5a86','#f3ead6'],[5,'#c98a7a','#1d1510'],[6,'#f0d9a0','#1d1510'],[11,'#fff1c9','#1d1510'],[15,'#e9a23b','#1d1510'],[17,'#d4562a','#fbf1dc'],[18,'#7a2a3a','#fbf1dc'],[19,'#2b2747','#efe4cc']];
+const hourF=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kuwait',hour:'2-digit',hourCycle:'h23'});
+function paintHour(){const h=Number(hourF.format(new Date()))%24;let k=HOURS[0];for(const r of HOURS)if(h>=r[0])k=r;const R=document.documentElement.style;R.setProperty('--hour',k[1]);R.setProperty('--hour-ink',k[2])}
+paintHour();setInterval(paintHour,60000);
 function tick(){$('#cd').textContent=clockF.format(new Date());if(dayId()!==curDay){curDay=dayId();resolve();render()}
   for(const l of LABELS)if(l.fn&&l.el)l.el.textContent=l.fn();
   const raw=people[myId];if(raw?.cook){const l=num(raw.cook.e)-Date.now();document.querySelectorAll('.cookLeft').forEach(e=>e.textContent=`يجهز بعد ${hms(l)}`);if(l<=0&&!raw.cook.ok){raw.cook.ok=1;render();toast('الطعام جاهز! كُل من نار الطبخ.')}}if(raw?.build){if(!building(myId,raw))checkBuild();else{const b=$('#bLeft');if(b)b.textContent=`بقي ${hms(buildEnd(myId,raw)-Date.now())}`}}
