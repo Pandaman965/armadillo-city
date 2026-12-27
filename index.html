@@ -234,6 +234,10 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 .gpics{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 2px}.gpics figure{margin:0;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:700}
 .gpics canvas{width:48px;height:48px;image-rendering:pixelated;background:#f6e3b8;border:2px solid var(--hair)}
 .gpics .plus span{width:48px;height:48px;display:grid;place-items:center;background:#2f5a24;color:#fbf3e2;border:2px solid var(--hair);font:700 20px "Reem Kufi",sans-serif}
+#wiScene{display:block;width:100%;aspect-ratio:480/400;max-height:34vh;object-fit:contain;image-rendering:pixelated;border:3px solid var(--hair);margin:0 0 10px;background:#f6e3b8}
+.gi-col .g{color:#2e6b22}.gi-col .y{color:#9a6512}.gi-col .r{color:#a3271f}
+.gsw{width:48px;height:48px;border:2px solid var(--hair);display:grid;place-items:center;font:700 13px Tajawal,sans-serif;color:#fbf3e2}
+.gsw svg{width:30px;height:30px}
 </style>
 <script>
 /* website build: stands in for Claude's shared database with this browser's own storage */
@@ -299,11 +303,21 @@ window.claude={use:async n=>n==='db'?db:n==='user'?user:null};})();
 </form></div>
 
 <div class="modal" id="wgame" hidden><div class="box">
+  <div id="wIntro" class="gIntro" hidden>
+    <h2 id="wiT"></h2>
+    <canvas id="wiScene" width="160" height="134" aria-hidden="true"></canvas>
+    <p class="gi-lead" id="wiLead"></p>
+    <div class="gi-col up"><b>يرفع نسبتك ⬆</b><div class="gpics" id="wiUpP"></div><ul id="wiUp"></ul></div>
+    <div class="gi-col down"><b>ينزّل نسبتك ⬇</b><ul id="wiDown"></ul></div>
+    <p class="gi-note" id="wiNote"></p>
+    <div class="row"><button class="btn" id="wGo">ابدأ! (−٢ طاقة)</button><button class="btn ghost" id="wNo">ليس الآن</button></div>
+  </div>
+  <div id="wPlay">
   <div class="hud"><b id="wT"></b><span id="wInfo"></span></div>
   <canvas id="wc" width="160" height="134" aria-label="لعبة العمل: انقر أو اضغط المسافة"></canvas>
   <p class="hint" id="wHint" style="margin:8px 0 0"></p>
   <div id="wEnd" hidden style="margin-top:10px;text-align:center"><div id="wPct" style="font:700 46px/1 'Reem Kufi',sans-serif;color:var(--accent)"></div><div id="wRate" style="font:700 19px 'Reem Kufi',sans-serif;margin:4px 0"></div><p id="wRes" style="margin:0;font-weight:500"></p></div>
-  <div class="row" style="margin-top:12px"><button class="btn ghost" id="wClose">إغلاق</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="wClose">إغلاق</button></div></div>
 </div></div>
 
 <div class="modal mjl" id="majlisIn" hidden role="dialog" aria-modal="true" aria-labelledby="mjT"><div class="box mjBox">
@@ -1093,8 +1107,51 @@ function startWork(id){const w=WORKS.find(x=>x.id===id),n=meN();if(!n){openJoin(
   if(!wk||still){launchWork(id);return}
   route(wk,w.at[0]+(Math.random()-.5)*.4,w.at[1]+(Math.random()-.5)*.4);wk.wait=0;wk.fast=Math.max(3.5,Math.hypot(w.at[0]-wk.x,w.at[1]-wk.y)/7);wk.goal=id;PEND=id;FOLLOW=true;
   toast(`في الطريق إلى ${PLACE[id]}…`);clearTimeout(pendT);pendT=setTimeout(()=>{if(PEND===id&&wk.goal){wk.goal=null;wk.fast=0;wk.path=[];FOLLOW=false;launchWork(id)}},25000)}
+
+/* ---- work intros (patch11) ---- */
+let WI=null,WI_GO=0;
+const sw=(bg,t,fg)=>`<figure><span class="gsw" style="background:${bg};color:${fg||'#fbf3e2'}">${t}</span></figure>`;
+const swc=(bg,t,cap,fg)=>`<figure><span class="gsw" style="background:${bg};color:${fg||'#fbf3e2'}">${t}</span><figcaption>${cap}</figcaption></figure>`;
+const mineIntro=o=>({lead:`انزل إلى عِرق ${o} واضربه بالمعول <b>٦ ضربات</b>.`,
+  up:['دائرة بيضاء تضيق نحو الدائرة <b class="y">الذهبية</b>. اضغط لحظة تلامسها: <b class="g">ممتاز</b> (نقطة كاملة).','قريب منها: <b class="y">قريب</b> (نصف نقطة).'],
+  down:['تضغط مبكراً جداً أو متأخراً: <b class="r">خطأ</b>، بلا نقاط.','إذا لم تضغط تصل الدائرة للوسط: <b class="r">فاتت</b>.','الدائرة تضيق أسرع مع كل ضربة.'],
+  pics:()=>swc('#e9c46a','◯','الدائرة الذهبية','#1d1510')+swc('#2e7d32','✓','ممتاز')+swc('#b7791f','½','قريب'),
+  demo:g=>{g.r=36}});
+const WINTRO={
+  wood:{lead:'اضرب جذع النخلة بالفأس <b>٦ ضربات</b> حتى تسقط.',
+    up:['اضغط حين يكون المؤشر الأسود داخل المنطقة <b class="g">الخضراء</b>: ضربة ممتازة (نقطة كاملة).','في المنطقة <b class="y">الصفراء</b> حولها: قريب (نصف نقطة).'],
+    down:['الضرب خارج المنطقة: <b class="r">خطأ</b>، بلا نقاط ويهتز الجذع.','مع كل ضربة تصغر المنطقة ويسرع المؤشر.'],
+    pics:()=>swc('#4f8a3a','✓','ممتاز')+swc('#e9c46a','½','قريب','#1d1510')+swc('#efd9ae','✗','خطأ','#a3271f'),
+    demo:g=>{g.pos=g.zc}},
+  dates:{lead:'عندك <b>١٢ ثانية</b>. عذوق التمر تنضج على النخلة واحداً بعد الآخر.',
+    up:['اضغط على العذق حين <b>يلمع</b> وينضج: <b class="g">+١</b> لكل عذق تجنيه.'],
+    down:['العذق الناضج الذي تتركه يسقط على الأرض ويضيع.','تنضج أسرع مع الوقت، فكن سريعاً.'],
+    pics:()=>swc('#e9c46a','✨','يلمع: اجنِه','#1d1510')+swc('#2e7d32','+١','لكل عذق'),
+    demo:g=>{g.cl[2].r=900;g.cl[0].r=700;g.max=2}},
+  clay:{lead:'عندك <b>٩ ثوانٍ</b> لتحفر في حفرة الطين. الهدف ٣٠ حفرة.',
+    up:['اضغط بسرعة: كل ضغطة تحفر <b class="g">+١</b> وتكبّر كومة الطين.'],
+    down:['حين يظهر <b>الحجر الرمادي</b> توقّف! الضغط عليه يخصم <b class="r">−٣</b> من حفرك.','انتظر حتى يختفي الحجر ثم أكمل.'],
+    pics:()=>swc('#c47b45','+١','كل ضغطة')+swc('#8f98a1','−٣','الحجر'),
+    demo:g=>{g.score=12;g.stone=700}},
+  water:{lead:'املأ <b>٣ قِرَب</b> ماء من البئر.',
+    up:['اضغط مطوّلاً ليصب الماء، وارفع إصبعك حين يكون الماء داخل الشريط <b class="g">الأخضر</b>: ممتاز.','قريب من الشريط: نصف نقطة.'],
+    down:['ترفع إصبعك مبكراً: <b class="r">قليل</b>، بلا نقاط.','تبقى ضاغطاً حتى يفيض: <b class="r">فاض الماء!</b> بلا نقاط.','الشريط يضيق والماء يصب أسرع مع كل قربة.'],
+    pics:()=>swc('#2a93b8','✋','اضغط مطوّلاً')+swc('#4f8a3a','✓','الشريط الأخضر'),
+    demo:g=>{g.lvl=(g.a+g.b)/2}},
+  iron:mineIntro('الحديد'),coal:mineIntro('الفحم')};
+function wIntro(id){const w=WORKS.find(x=>x.id===id),I=WINTRO[id],n=meN();if(!w||!I||!n)return false;WI=id;
+  $('#wiT').textContent=w.n;$('#wiLead').innerHTML=I.lead;$('#wiUp').innerHTML=I.up.map(t=>`<li>${t}</li>`).join('');$('#wiDown').innerHTML=I.down.map(t=>`<li>${t}</li>`).join('');
+  $('#wiUpP').innerHTML=I.pics()+`<figure><span class="gsw" style="background:var(--wool)">${ICON[w.k]||''}</span><figcaption>تحصل على ${RES[w.k]||''}</figcaption></figure>`;
+  $('#wiNote').textContent=`نسبتك = نقاطك ÷ أعلى نقاط ممكنة. كلما ارتفعت حصلت على ${RES[w.k]||'غلة'} أكثر وخبرة أكثر في الحرفة. اللعبة تكلّف ٢ طاقة، تُخصم حين تضغط «ابدأ».`;
+  try{const g={id,look:n.look,score:0,fx:[],...GAMES[id].init()};I.demo(g);wx.setTransform(wc.width/W,0,0,wc.height/H,0,0);wx.imageSmoothingEnabled=false;GAMES[id].draw(g,0);
+    const sc=$('#wiScene').getContext('2d');sc.imageSmoothingEnabled=false;sc.clearRect(0,0,160,134);sc.drawImage(wc,0,0,160,134)}catch(e){}
+  $('#wPlay').hidden=true;$('#wIntro').hidden=false;$('#wEnd').hidden=true;$('#wgame').hidden=false;$('#drawer').hidden=true;markBar();clearTimeout(wCloseT);
+  $('#wGo').focus({preventScroll:true});$('#wgame .box').scrollTop=0;return true}
+$('#wGo').onclick=()=>{if(!WI)return;WI_GO=1;const id=WI;WI=null;launchWork(id);WI_GO=0};
+$('#wNo').onclick=()=>{WI=null;$('#wgame').hidden=true};
 function launchWork(id){PEND=null;clearTimeout(pendT);const w=WORKS.find(x=>x.id===id),n=meN();if(!n||WG)return;const e=energy(n);
   if(e<2){toast('طاقتك لا تكفي. تتجدد نقطة كل ٣٠ دقيقة، أو كُل من نار الطبخ في بيتك.');return}
+  if(!WI_GO&&wIntro(id))return;$('#wIntro').hidden=true;$('#wPlay').hidden=false;
   setEnergy(n,e-2);saveMe(n);
   $('#wT').textContent=w.n;$('#wHint').textContent=w.hint;$('#wEnd').hidden=true;$('#wgame').hidden=false;$('#drawer').hidden=true;markBar();clearTimeout(wCloseT);
   const now=performance.now();WG={id,look:n.look,t0:now,last:now,score:0,fx:[],...GAMES[id].init()};WG.raf=requestAnimationFrame(wloop);wc.focus()}
