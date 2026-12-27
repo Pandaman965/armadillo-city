@@ -238,6 +238,8 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 .gi-col .g{color:#2e6b22}.gi-col .y{color:#9a6512}.gi-col .r{color:#a3271f}
 .gsw{width:48px;height:48px;border:2px solid var(--hair);display:grid;place-items:center;font:700 13px Tajawal,sans-serif;color:#fbf3e2}
 .gsw svg{width:30px;height:30px}
+.wgrp{margin:14px 0 0;padding:8px 0 4px;border-bottom:3px solid var(--hair);background:var(--saduS) bottom left/auto 6px repeat-x;padding-bottom:12px;image-rendering:pixelated}
+.wgrp h3{font-size:20px}.wgrp small{color:var(--mute);font-size:12px}
 </style>
 <script>
 /* website build: stands in for Claude's shared database with this browser's own storage */
@@ -871,11 +873,12 @@ $('#drawer').addEventListener('click',e=>{const b=e.target.closest('button');if(
   else if(d.npcgo)npcGo(d.npcgo);else if(d.qty){QTY=+d.qty;renderShop()}else if(d.don)donate(d.don);else if('up' in d)upgrade();else if('cook' in d)cook();else if('eat' in d)eat();else if('edit' in d)openJoin(true)});
 
 /* ---------- render ---------- */
+const WGROUPS=[{n:'🌴 أعمال الطبيعة',d:'من خير النخلة: التمر والحطب',ids:['dates','wood']},{n:'🏺 الأرض والماء',d:'من حفرة الطين والبئر',ids:['clay','water']},{n:'⛏️ المنجم',d:'بعيد عن القرية: الحديد والفحم',ids:['iron','coal']}];
 function renderWork(){const n=meN();if(!n){$('#workP').innerHTML='<p>ادخل القرية لتبدأ العمل.</p>';return}const e=energy(n),m=maxE(n);
   $('#workP').innerHTML=`<div class="en"><span class="enI">${PI.bolt}</span><div><b>الطاقة ${fmt(e)} / ${fmt(m)}</b><div class="sb"><i style="width:${e/m*100}%"></i></div><small>تتجدد نقطة كل ٣٠ دقيقة. وجبة من نار الطبخ تعطيك ${fmt(COOK_E)} طاقة.</small></div></div>${cookCard(n)}
-  ${WORKS.map(w=>{const tk=w.tr||w.k,j=jl(n.jobs[tk]);return`<div class="jrow"><button class="wk" data-work="${w.id}" ${e<2?'disabled':''} aria-label="${w.n}، يكلّف طاقتين"><span class="wkc">${w.ic}</span><span class="wkl">عمل −٢${PI.bolt}</span></button>
+  ${WGROUPS.map(G=>`<div class="wgrp"><h3>${G.n}</h3><small>${G.d}</small></div>`+WORKS.filter(w=>G.ids.includes(w.id)).map(w=>{const tk=w.tr||w.k,j=jl(n.jobs[tk]);return`<div class="jrow"><button class="wk" data-work="${w.id}" ${e<2?'disabled':''} aria-label="${w.n}، يكلّف طاقتين"><span class="wkc">${w.ic}</span><span class="wkl">عمل −٢${PI.bolt}</span></button>
     <div><b>${TRADES[tk].n}${w.far?' · المنجم':''}</b><small>${jtitle(tk,j.L)} · ${w.n}</small><div class="sb"><i style="width:${j.L>=50?100:j.rest/j.need*100}%"></i></div><small>${j.L>=50?'أعلى مستوى':`${fmt(j.rest)} / ${fmt(j.need)} خبرة للمستوى التالي`}</small></div>
-    <span class="sn">${fmt(j.L)}<small>/٥٠</small></span></div>`}).join('')}
+    <span class="sn">${fmt(j.L)}<small>/٥٠</small></span></div>`}).join('')).join('')}
   <p class="hint">كل عمل لعبة قصيرة: كلما أتقنتها زاد حصادك وخبرتك. لكل حرفة ٥٠ مستوى، ويتغيّر لقبك فيها كل ١٠ مستويات.</p>`}
 function buildCard(n){const nx=HL[n.lv+1];
   if(n.build){const end=buildEnd(myId,n),tot=Math.max(1,num(n.build.e)-num(n.build.s)),done=Math.min(1,(Date.now()-num(n.build.s))/tot+(num(n.build.e)-end)/tot),hc=Object.values(people).filter(q=>q?.help?.[myId]?.bs===n.build.s).length;
