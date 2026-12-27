@@ -240,6 +240,7 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 .gsw svg{width:30px;height:30px}
 .wgrp{margin:14px 0 0;padding:8px 0 4px;border-bottom:3px solid var(--hair);background:var(--saduS) bottom left/auto 6px repeat-x;padding-bottom:12px;image-rendering:pixelated}
 .wgrp h3{font-size:20px}.wgrp small{color:var(--mute);font-size:12px}
+.qhow{display:block;margin-top:4px;padding:4px 8px;background:#efe2c4;border-inline-start:3px solid var(--madder);color:#3a2a1a!important;font-size:12.5px!important;line-height:1.5}
 </style>
 <script>
 /* website build: stands in for Claude's shared database with this browser's own storage */
@@ -760,8 +761,31 @@ function fillOrder(i){const n=meN();if(!n)return;const d=dayId(),o=orders(d)[i];
   if(t.o[i]){toast('سلّمت هذا الطلب اليوم');return}if(n.inv[o.k]<o.q){toast(`تحتاج ${fmt(o.q)} ${RES[o.k]}. اجمعها من «العمل».`);return}
   n.inv[o.k]-=o.q;n.inv.coin+=o.pay;t.r=t.r||{t:0,m:0,c:0};t.r[o.k]=num(t.r[o.k])+o.q;t.o[i]=1;n.days[d]=t;n.st.he+=2;bumpQ(n,'order');saveMe(n);
   toast(`سلّمت ${fmt(o.q)} ${RES[o.k]} لخزينة القرية · +${fmt(o.pay)} درهم`)}
+const QHELP={
+ 'work:wood':'افتح «العمل» ← الحطابة. يمشي شخصك إلى بستان الطبيعة ويضرب النخلة بالفأس.',
+ 'work:dates':'افتح «العمل» ← جني التمر في بستان الطبيعة، وانقر العذوق حين تلمع.',
+ 'work:clay':'افتح «العمل» ← حفر الطين عند حفرة ريكو. اضغط بسرعة وتوقّف عند الحجر.',
+ 'work:water':'افتح «العمل» ← السقاية عند الواحة. اضغط مطوّلاً وارفع عند الشريط الأخضر.',
+ 'work':'أي عمل من زر «العمل» يُحسب. كل عمل يكلّف ٢ طاقة.',
+ 'perf':'في أي لعبة عمل، اجعل نسبتك ٨٥٪ أو أكثر. اقرأ الشرح قبل أن تبدأ.',
+ 'play':'اضغط زر «العب» الأحمر في الأسفل، والتقط التمر والماء والطين وابتعد عن العقرب.',
+ 'vote':'افتح «التصويت» واختر المبنى الذي تريد أن تبنيه القرية.',
+ 'donate':'افتح «التصويت» ← خزينة القرية، واضغط «تبرّع» على أي مادة عندك.',
+ 'order':'افتح «السوق» ← طلبات القرية اليوم، واضغط «سلّم» حين يكفي ما عندك.',
+ 'sell':'افتح «السوق» ← بيع في السوق، واضغط «بِع» على أي مادة عندك.',
+ 'mine':'اضغط على المنجم في الخريطة ← ادخل المنجم، واختر نفق الفحم أو الحديد.',
+ 'gain:w':'احتطب من «العمل» ← الحطابة. كل خشب تجمعه يُحسب.',
+ 'gain:c':'احفر من «العمل» ← حفر الطين. كل طين تجمعه يُحسب.',
+ 'gain:t':'اجنِ التمر من «العمل»، أو العب قطف التمر. كل تمرة تحصل عليها تُحسب.',
+ 'gain:m':'املأ القربة من «العمل» ← السقاية، أو العب قطف التمر. كل ماء تجمعه يُحسب.'};
+const QGO={'work:wood':()=>startWork('wood'),'work:dates':()=>startWork('dates'),'work:clay':()=>startWork('clay'),'work:water':()=>startWork('water'),
+ 'gain:w':()=>startWork('wood'),'gain:c':()=>startWork('clay'),'gain:t':()=>startWork('dates'),'gain:m':()=>startWork('water'),
+ work:()=>openP('work',1),perf:()=>openP('work',1),play:()=>{$('#drawer').hidden=true;markBar();$('#playBtn').click()},vote:()=>openP('vote',1),donate:()=>openP('vote',1),
+ order:()=>openP('shop',1),sell:()=>openP('shop',1),mine:()=>{$('#drawer').hidden=true;markBar();enterMine()}};
+const qHow=ev=>QHELP[ev]?`<small class="qhow">💡 ${QHELP[ev]}</small>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qgo]');if(!b)return;const f=QGO[b.dataset.qgo];if(f)f()});
 function renderQuests(){const n=meN(),el=$('#questP');if(!n){el.innerHTML='<p>ادخل القرية لترى مهامك.</p>';return}const d=dayId(),t=n.days[d]||{};
-  el.innerHTML=questsFor(d).map(q=>{const p=num(t.q?.[q.id]),done=p>=q.n,got=t.qc?.[q.id];return`<div class="quest ${got?'claimed':''}"><div><b>${q.t}</b><div class="sb"><i style="width:${Math.min(100,p/q.n*100)}%"></i></div><small>${fmt(p)} / ${fmt(q.n)} · الجائزة ${fmt(q.rw)} درهم${q.x?` وخبرة في ${TRADES[q.x].n}`:''}</small></div>${got?'<span class="qd">تمّت</span>':`<button class="btn sm" data-claim="${q.id}" ${done?'':'disabled'}>استلم</button>`}</div>`}).join('')+
+  el.innerHTML=questsFor(d).map(q=>{const p=num(t.q?.[q.id]),done=p>=q.n,got=t.qc?.[q.id];return`<div class="quest ${got?'claimed':''}"><div><b>${q.t}</b><div class="sb"><i style="width:${Math.min(100,p/q.n*100)}%"></i></div><small>${fmt(p)} / ${fmt(q.n)} · الجائزة ${fmt(q.rw)} درهم${q.x?` وخبرة في ${TRADES[q.x].n}`:''}</small>${got||done?'':qHow(q.ev)}</div>${got?'<span class="qd">تمّت</span>':done?`<button class="btn sm" data-claim="${q.id}">استلم</button>`:(QGO[q.ev]?`<button class="btn sm ghost" data-qgo="${q.ev}">اذهب</button>`:`<button class="btn sm" data-claim="${q.id}" disabled>استلم</button>`)}</div>`}).join('')+
   '<p class="hint">خمس مهام جديدة كل يوم عند الثالثة عصراً. أنجزها كلها لتحصل على ٢٠ درهماً إضافية.</p>'+npcList(n)}
 
 /* ---------- NPCs: villagers with their own quest chains, separate from the daily quests ---------- */
@@ -854,7 +878,7 @@ addEventListener('keydown',e=>{if($('#talk').hidden)return;if(e.key==='Escape')c
 function npcGo(id){const q=NPC_BY[id];if(!q)return;$('#drawer').hidden=true;markBar();FOLLOW=false;const p=P(q.x,q.y);cam.x=(p[0]-X0)/ART;cam.y=(p[1]-Y0)/ART-10;clampCam();if(Z<3)Z=3;npcInfo(id)}
 function npcList(n){return`<h3 style="margin:18px 0 4px">مهام أهل القرية</h3><p class="hint" style="margin:0 0 4px">شخصيات تسكن القرية، ولكل واحد منهم مهامه الخاصة غير مهام اليوم ولا تنتهي بنهاية اليوم. اضغط عليه في الخريطة أو على «اذهب إليه».</p>`+
   NPCS.map(q=>{const s=npcSt(n,q.id),fin=s.i>=q.q.length,m=npcMark(n,q),pr=fin?null:npcProg(n,q,s);
-    return`<div class="quest ${fin?'claimed':''}"><div><b>${esc(q.n)}${m==='ready'?' <span class="tag">جاهزة للتسليم</span>':m==='new'?' <span class="tag">مهمة جديدة</span>':''}</b><small>${fin?'أنهيت كل مهامه':`${fmt(s.i+1)}/${fmt(q.q.length)} · ${esc(pr.qq.t)}${s.a?` · ${progTxt(pr)}`:''}`}</small></div><button class="btn sm ${m==='ready'?'':'ghost'}" data-npcgo="${q.id}">اذهب إليه</button></div>`}).join('')}
+    return`<div class="quest ${fin?'claimed':''}"><div><b>${esc(q.n)}${m==='ready'?' <span class="tag">جاهزة للتسليم</span>':m==='new'?' <span class="tag">مهمة جديدة</span>':''}</b><small>${fin?'أنهيت كل مهامه':`${fmt(s.i+1)}/${fmt(q.q.length)} · ${esc(pr.qq.t)}${s.a?` · ${progTxt(pr)}`:''}`}</small>${fin||m==='ready'?'':pr.qq.give?`<small class="qhow">💡 اجمع المطلوب في مخزونك، ثم اذهب إليه واضغط «سلّم».</small>`:!s.a?`<small class="qhow">💡 اذهب إليه أولاً واضغط «اقبل المهمة»، بعدها تبدأ تُحسب.</small>`:qHow(pr.qq.ev)}</div><button class="btn sm ${m==='ready'?'':'ghost'}" data-npcgo="${q.id}">اذهب إليه</button></div>`}).join('')}
 
 /* ---------- player actions ---------- */
 /* finishing a work mini-game: yield scales with how well you played */
