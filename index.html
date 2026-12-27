@@ -230,6 +230,10 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 .gi-col{padding:10px 12px;margin:0 0 8px;border:3px solid var(--hair)}.gi-col>b{font:700 17px "Reem Kufi",sans-serif}
 .gi-col.up{background:#e3ecd2}.gi-col.down{background:#f3d9cf}.gi-col ul{margin:4px 0 0;padding-inline-start:18px}.gi-col li{margin:3px 0}
 #giI svg{width:18px;height:18px;vertical-align:-4px}.gi-note{font-size:14px;color:#6d5537;margin:6px 0 12px}
+#giScene{display:block;width:100%;aspect-ratio:160/66;image-rendering:pixelated;border:3px solid var(--hair);margin:0 0 10px;background:#f6e3b8}
+.gpics{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 2px}.gpics figure{margin:0;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:700}
+.gpics canvas{width:48px;height:48px;image-rendering:pixelated;background:#f6e3b8;border:2px solid var(--hair)}
+.gpics .plus span{width:48px;height:48px;display:grid;place-items:center;background:#2f5a24;color:#fbf3e2;border:2px solid var(--hair);font:700 20px "Reem Kufi",sans-serif}
 </style>
 <script>
 /* website build: stands in for Claude's shared database with this browser's own storage */
@@ -338,11 +342,14 @@ window.claude={use:async n=>n==='db'?db:n==='user'?user:null};})();
 <div class="modal" id="game" hidden><div class="box">
   <div id="gIntro" class="gIntro" hidden>
     <h2>قطف التمر</h2>
+    <canvas id="giScene" width="160" height="66" aria-hidden="true"></canvas>
     <p class="gi-lead">النخل يرمي خيره! عندك <b>٢٠ ثانية</b> تلتقط فيها ما يسقط بسلّتك. حرّك السلة يميناً ويساراً بإصبعك أو بالماوس أو بالأسهم.</p>
-    <div class="gi-col up"><b>يرفع نسبتك ⬆</b><ul>
-      <li><span id="giI"></span> التقط <b>التمر والماء والطين</b>: كل حبة تلتقطها ترفع نسبتك وتعطيك درهماً.</li>
+    <div class="gi-col up"><b>يرفع نسبتك ⬆</b>
+      <div class="gpics"><figure><canvas data-it="t" width="14" height="14"></canvas><figcaption>تمر</figcaption></figure><figure><canvas data-it="m" width="14" height="14"></canvas><figcaption>ماء</figcaption></figure><figure><canvas data-it="c" width="14" height="14"></canvas><figcaption>طين</figcaption></figure><figure class="plus"><span>+١</span><figcaption>درهم لكل حبة</figcaption></figure></div><ul>
+      <li>التقط <b>التمر والماء والطين</b>: كل حبة تلتقطها ترفع نسبتك وتعطيك درهماً.</li>
       <li>ابقَ تحت الأشياء قبل أن تصل للأرض، فهي تسقط أسرع مع الوقت.</li></ul></div>
-    <div class="gi-col down"><b>ينزّل نسبتك ⬇</b><ul>
+    <div class="gi-col down"><b>ينزّل نسبتك ⬇</b>
+      <div class="gpics"><figure><canvas data-it="s" width="14" height="14"></canvas><figcaption>عقرب</figcaption></figure><figure><canvas data-it="g" width="14" height="14"></canvas><figcaption>سقط على الأرض</figcaption></figure></div><ul>
       <li>كل شيء يسقط على الأرض ولم تلتقطه.</li>
       <li><b>العقرب</b>: إذا لمسته يلسعك وتتجمّد السلة لحظة، فتفوتك أشياء.</li></ul></div>
     <p class="gi-note">نسبتك = ما التقطته ÷ كل ما سقط. ٨٥٪ فأكثر ممتاز. لك ٣ محاولات كل يوم، وكل ما تجمعه يدخل خزينة القرية.</p>
@@ -952,7 +959,7 @@ $('#opts').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(
 
 /* ---------- mini-game ---------- */
 let G=null;const cv=$('#cv'),cx=cv.getContext('2d'),W=480,H=400;
-function drawItem(it){const{x,y}=it;cx.save();cx.translate(x,y);
+function drawItem(it,c2){const cx=c2||cv.getContext('2d');const{x,y}=it;cx.save();cx.translate(x,y);
   if(it.k==='t'){cx.fillStyle='#6b3a1a';cx.beginPath();cx.ellipse(0,0,8,11,0,0,7);cx.fill();cx.fillStyle='#a0612e';cx.beginPath();cx.ellipse(-3,-3,2,4,0,0,7);cx.fill()}
   else if(it.k==='m'){cx.fillStyle='#2a93b8';cx.beginPath();cx.moveTo(0,-13);cx.bezierCurveTo(9,-2,10,4,10,6);cx.arc(0,6,10,0,Math.PI);cx.bezierCurveTo(-10,4,-9,-2,0,-13);cx.fill()}
   else if(it.k==='c'){cx.fillStyle='#c0643a';cx.fillRect(-13,-7,26,14);cx.strokeStyle='#0003';cx.strokeRect(-13,-7,26,14)}
@@ -984,7 +991,20 @@ function finish(now){if(!G)return;cancelAnimationFrame(G.raf);const{sc,day,caugh
   $('#gRes').textContent=`التقطت ${fmt(caught)} من ${fmt(total)}${stung?`، ولسعتك ${fmt(stung)} عقرب`:''}. جمعت ${got} للقرية، وكسبت ${fmt(wage)} درهم.`;$('#gEnd').hidden=false;
   toast(`${rate} دقتك ${fmt(pct)}٪ · +${fmt(wage)} درهم`);clearTimeout(closeT);if(now)$('#game').hidden=true;else closeT=setTimeout(()=>{$('#game').hidden=true},2800)}
 function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,5000)}
-$('#play').onclick=()=>{const me=people[myId];if(!me){openJoin();return}const t=td(me,dayId());if((t.p||0)>=3)return;clearTimeout(closeT);$('#drawer').hidden=true;$('#giI').innerHTML=RK.map(k=>ICON[k]).join('');$('#gPlay').hidden=true;$('#gIntro').hidden=false;$('#game').hidden=false;$('#gGo').focus()};
+$('#play').onclick=()=>{const me=people[myId];if(!me){openJoin();return}const t=td(me,dayId());if((t.p||0)>=3)return;clearTimeout(closeT);$('#drawer').hidden=true;try{giPics(norm(me).look)}catch(e){};$('#gPlay').hidden=true;$('#gIntro').hidden=false;$('#game').hidden=false;$('#gGo').focus({preventScroll:true});$('#game .box').scrollTop=0};
+
+function giPics(look){
+  document.querySelectorAll('#gIntro canvas[data-it]').forEach(c=>{const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,14,14);x.setTransform(1/2.4,0,0,1/2.4,0,0);
+    const k=c.dataset.it;if(k==='g'){x.fillStyle='#d49a58';x.fillRect(0,22,34,12);drawItem({k:'t',x:17,y:16},x);x.fillStyle='#b33';x.fillRect(4,4,4,4);x.fillRect(26,4,4,4)}else drawItem({k,x:17,y:k==='s'?20:17},x)});
+  const c=$('#giScene'),x=c.getContext('2d'),SW=480,SH=198;x.setTransform(c.width/SW,0,0,c.height/SH,0,0);x.imageSmoothingEnabled=false;
+  const g=x.createLinearGradient(0,0,0,SH);g.addColorStop(0,'#f6e3b8');g.addColorStop(1,'#f0ac6c');x.fillStyle=g;x.fillRect(0,0,SW,SH);
+  x.fillStyle='#e1aa62';x.beginPath();x.moveTo(0,SH-34);x.quadraticCurveTo(SW*.4,SH-66,SW,SH-40);x.lineTo(SW,SH);x.lineTo(0,SH);x.fill();
+  for(const it of[{k:'t',x:120,y:40},{k:'m',x:300,y:24},{k:'c',x:390,y:70},{k:'s',x:60,y:96},{k:'t',x:250,y:84}])drawItem(it,x);
+  x.fillStyle='#d49a58';x.fillRect(0,SH-12,SW,12);
+  const U=6,left0=213,top=SH-12-84;try{x.drawImage(sprite(look,0),left0,top,54,84)}catch(e){}
+  x.fillStyle=SKIN[look.s]||SKIN[2];x.fillRect(left0+6,top+6*U-30,U,32);x.fillRect(left0+42,top+6*U-30,U,32);
+  const by=top+6*U-30;x.fillStyle='#9a6a35';x.fillRect(left0-12,by-24,78,6);x.fillRect(left0-6,by-18,66,12);x.fillRect(left0,by-6,54,6);
+  x.fillStyle='#6e4a22';for(let i=0;i<5;i++)x.fillRect(left0-6+i*15,by-18,3,12);}
 $('#gNo').onclick=()=>{$('#game').hidden=true};
 $('#gGo').onclick=()=>{const me=people[myId];if(!me)return;const d=dayId(),t=td(me,d);if((t.p||0)>=3){$('#game').hidden=true;return}const n=norm(me);$('#gIntro').hidden=true;$('#gPlay').hidden=false;
   const p=cl(me);p.days=p.days||{};p.days[d]={...cl(t),p:(t.p||0)+1};saveMe(p);$('#game').hidden=false;$('#gEnd').hidden=true;
