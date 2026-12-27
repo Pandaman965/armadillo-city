@@ -226,6 +226,10 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 /* panels are undyed wool in light and dark mode: pin their ink so text never fades into the wool */
 .drawer,.box,.info,.loom,.tbar,.talk .btn.ghost{--ink:#1d1510;--mute:#6d5537;--line:#cdb88f;--bg:#ebdfc4;--card:#f3ead6;--accent:#8e1f22;--accent-ink:#fbf3e2;color:#1d1510;color-scheme:light}
 @media(max-width:600px){.loom>*{padding:3px 9px}.stamp{font-size:19px}.hourP b{font-size:28px}.weave i{width:5px}.weave{height:16px}.drawer{top:150px}.tbar{padding:14px 3px 6px;width:100%;box-sizing:border-box;justify-content:center}.tbar .tb{min-width:0;flex:1 1 0;padding-inline:1px}}
+.gIntro h2{font-size:28px;margin-bottom:6px}.gi-lead{margin:0 0 12px}
+.gi-col{padding:10px 12px;margin:0 0 8px;border:3px solid var(--hair)}.gi-col>b{font:700 17px "Reem Kufi",sans-serif}
+.gi-col.up{background:#e3ecd2}.gi-col.down{background:#f3d9cf}.gi-col ul{margin:4px 0 0;padding-inline-start:18px}.gi-col li{margin:3px 0}
+#giI svg{width:18px;height:18px;vertical-align:-4px}.gi-note{font-size:14px;color:#6d5537;margin:6px 0 12px}
 </style>
 <script>
 /* website build: stands in for Claude's shared database with this browser's own storage */
@@ -332,10 +336,22 @@ window.claude={use:async n=>n==='db'?db:n==='user'?user:null};})();
 </div></div>
 
 <div class="modal" id="game" hidden><div class="box">
-  <div class="hud"><span id="gTime">20</span><span id="gScore"></span></div>
+  <div id="gIntro" class="gIntro" hidden>
+    <h2>قطف التمر</h2>
+    <p class="gi-lead">النخل يرمي خيره! عندك <b>٢٠ ثانية</b> تلتقط فيها ما يسقط بسلّتك. حرّك السلة يميناً ويساراً بإصبعك أو بالماوس أو بالأسهم.</p>
+    <div class="gi-col up"><b>يرفع نسبتك ⬆</b><ul>
+      <li><span id="giI"></span> التقط <b>التمر والماء والطين</b>: كل حبة تلتقطها ترفع نسبتك وتعطيك درهماً.</li>
+      <li>ابقَ تحت الأشياء قبل أن تصل للأرض، فهي تسقط أسرع مع الوقت.</li></ul></div>
+    <div class="gi-col down"><b>ينزّل نسبتك ⬇</b><ul>
+      <li>كل شيء يسقط على الأرض ولم تلتقطه.</li>
+      <li><b>العقرب</b>: إذا لمسته يلسعك وتتجمّد السلة لحظة، فتفوتك أشياء.</li></ul></div>
+    <p class="gi-note">نسبتك = ما التقطته ÷ كل ما سقط. ٨٥٪ فأكثر ممتاز. لك ٣ محاولات كل يوم، وكل ما تجمعه يدخل خزينة القرية.</p>
+    <div class="row"><button class="btn" id="gGo">ابدأ!</button><button class="btn ghost" id="gNo">ليس الآن</button></div>
+  </div>
+  <div id="gPlay"><div class="hud"><span id="gTime">20</span><span id="gScore"></span></div>
   <canvas id="cv" width="160" height="134" aria-label="لعبة قطف التمر: حرّك السلة بالإصبع أو بالأسهم"></canvas>
   <div id="gEnd" hidden style="margin-top:12px;text-align:center"><div id="gPct" style="font:700 52px/1 'Reem Kufi',sans-serif;color:var(--accent)"></div><div id="gRate" style="font:700 20px 'Reem Kufi',sans-serif;margin:4px 0"></div><div class="bar" style="height:12px;margin:8px 0"><i id="gBar" style="width:0"></i></div><p id="gRes" style="margin:0;font-weight:500"></p><p class="hint" style="margin:6px 0 0">تُغلق اللعبة تلقائياً…</p></div>
-  <div class="row" style="margin-top:12px"><button class="btn ghost" id="gClose">إغلاق</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="gClose">إغلاق</button></div></div>
 </div></div>
 
 <script>
@@ -968,7 +984,9 @@ function finish(now){if(!G)return;cancelAnimationFrame(G.raf);const{sc,day,caugh
   $('#gRes').textContent=`التقطت ${fmt(caught)} من ${fmt(total)}${stung?`، ولسعتك ${fmt(stung)} عقرب`:''}. جمعت ${got} للقرية، وكسبت ${fmt(wage)} درهم.`;$('#gEnd').hidden=false;
   toast(`${rate} دقتك ${fmt(pct)}٪ · +${fmt(wage)} درهم`);clearTimeout(closeT);if(now)$('#game').hidden=true;else closeT=setTimeout(()=>{$('#game').hidden=true},2800)}
 function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,5000)}
-$('#play').onclick=()=>{const me=people[myId];if(!me){openJoin();return}const d=dayId(),t=td(me,d);if((t.p||0)>=3)return;const n=norm(me);
+$('#play').onclick=()=>{const me=people[myId];if(!me){openJoin();return}const t=td(me,dayId());if((t.p||0)>=3)return;clearTimeout(closeT);$('#drawer').hidden=true;$('#giI').innerHTML=RK.map(k=>ICON[k]).join('');$('#gPlay').hidden=true;$('#gIntro').hidden=false;$('#game').hidden=false;$('#gGo').focus()};
+$('#gNo').onclick=()=>{$('#game').hidden=true};
+$('#gGo').onclick=()=>{const me=people[myId];if(!me)return;const d=dayId(),t=td(me,d);if((t.p||0)>=3){$('#game').hidden=true;return}const n=norm(me);$('#gIntro').hidden=true;$('#gPlay').hidden=false;
   const p=cl(me);p.days=p.days||{};p.days[d]={...cl(t),p:(t.p||0)+1};saveMe(p);$('#game').hidden=false;$('#gEnd').hidden=true;
   const now=performance.now();clearTimeout(closeT);$('#drawer').hidden=true;markBar();G={items:[],bx:W/2,pbx:W/2,step:0,mov:0,caught:0,total:0,stung:0,look:n.look,sc:{t:0,m:0,c:0},t0:now,last:now,stun:0,spawn:0,day:d,keys:{}};G.raf=requestAnimationFrame(loop);cv.focus()};
 $('#gClose').onclick=()=>{if(G)finish(true);else{clearTimeout(closeT);$('#game').hidden=true}};
