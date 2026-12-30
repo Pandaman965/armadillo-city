@@ -799,6 +799,32 @@ function fxGround(x,ox,oy,t,all){const dt=Math.min(80,t-(FX.last||t));FX.last=t;
   for(const q of FX.parts){if(!q.ground)continue;x.globalAlpha=q.a*(1-q.age/q.life);x.fillStyle=q.c;x.fillRect(Math.round(ox+q.x),Math.round(oy+q.y),q.sz,q.sz)}x.globalAlpha=1}
 const FXHOURS=[[0,'#5664a8',1],[4,'#7d86b8',1],[5,'#f2c2a6',1],[6,null,0],[15,'#ffe6bf',1],[17,'#ffbf94',1],[18,'#b48aa8',1],[19,'#5664a8',1]];
 
+
+const HELLFX={emb:[],ash:[]};
+function hellDark(x,ox,oy,t){const c=x.canvas,W=c.width,H=c.height,[gx,gy]=toAbs(P(0,34)),bx=ox+gx,by=oy+gy;
+  if(bx<-140||bx>W+140||by<-40||by>H+160)return;const night=FX.hour>=18||FX.hour<5,k=(night?.8:1)*(.85+.15*Math.sin(t/1100));x.save();
+  /* dark aura: multiply a shadow ring around the gate */
+  x.globalCompositeOperation='multiply';
+  {x.save();x.translate(bx,by-6);x.scale(1,.55);const g=x.createRadialGradient(0,0,10,0,0,120);g.addColorStop(0,`rgba(90,20,20,${.0})`);g.addColorStop(.35,`rgba(70,20,25,${.35*k})`);g.addColorStop(1,'rgba(255,255,255,0)');
+   x.fillStyle=g;x.fillRect(-120,-120,240,240);x.restore()}
+  /* pillar of dark smoke rising from the pit, widening upward */
+  {const top=Math.min(by-280,-10),g=x.createLinearGradient(0,by,0,top);g.addColorStop(0,`rgba(40,10,12,${.55*k})`);g.addColorStop(.45,`rgba(60,20,24,${.32*k})`);g.addColorStop(1,'rgba(255,255,255,0)');
+   x.fillStyle=g;const sw=Math.sin(t/800)*6;x.beginPath();x.moveTo(bx-14,by-6);x.lineTo(bx+14,by-6);x.lineTo(bx+44+sw,top);x.lineTo(bx-44+sw,top);x.closePath();x.fill()}
+  /* upward shadow rays */
+  for(let i=0;i<7;i++){const a=(i-3)*.16,br=.5+.5*Math.sin(t/950+i*2.1);if(br<.15)continue;const len=240,tx=bx+Math.sin(a)*len*.6,ty=by-len;
+    const g=x.createLinearGradient(bx,by,tx,ty);g.addColorStop(0,`rgba(30,8,10,${.28*br*k})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.moveTo(bx-5,by-4);x.lineTo(bx+5,by-4);x.lineTo(tx+4,ty);x.lineTo(tx-4,ty);x.closePath();x.fill()}
+  /* red under-glow from the lava */
+  x.globalCompositeOperation='screen';const pl=.75+.25*Math.sin(t/300);
+  {x.save();x.translate(bx,by);x.scale(1,.5);const g=x.createRadialGradient(0,0,0,0,0,40);g.addColorStop(0,`rgba(255,70,20,${.55*pl})`);g.addColorStop(1,'rgba(255,40,10,0)');x.fillStyle=g;x.fillRect(-40,-40,80,80);x.restore()}
+  {const g=x.createLinearGradient(0,by,0,by-90);g.addColorStop(0,`rgba(255,60,20,${.22*pl})`);g.addColorStop(1,'rgba(255,40,10,0)');x.fillStyle=g;x.fillRect(bx-16,by-90,32,90)}
+  x.restore();
+  /* embers spiralling up, ash drifting down */
+  if(HELLFX.emb.length<30&&Math.random()<.45)HELLFX.emb.push({y:0,v:.02+Math.random()*.025,r:3+Math.random()*10,ph:Math.random()*6,life:0});
+  for(const e of HELLFX.emb){e.y-=e.v*16;e.life++;const ex=bx+Math.sin(e.ph+e.y*.05)*e.r*(1+(-e.y)/120),ey=by-4+e.y;x.globalAlpha=Math.max(0,1+e.y/220);x.fillStyle=e.life%6<3?'#ffb03a':'#ff5a14';x.fillRect(Math.round(ex),Math.round(ey),1,1)}
+  HELLFX.emb=HELLFX.emb.filter(e=>e.y>-220);
+  if(HELLFX.ash.length<22&&Math.random()<.2)HELLFX.ash.push({x:(Math.random()-.5)*120,y:-160-Math.random()*60,v:.006+Math.random()*.006,ph:Math.random()*6});
+  for(const a of HELLFX.ash){a.y+=a.v*16;const ax=bx+a.x+Math.sin(t/600+a.ph)*3,ay=by+a.y;x.globalAlpha=.6;x.fillStyle=a.ph>3?'#6e6670':'#9a9094';x.fillRect(Math.round(ax),Math.round(ay),1,1)}
+  HELLFX.ash=HELLFX.ash.filter(a=>a.y<10);x.globalAlpha=1}
 const HEAVEN={motes:[]};
 function heavenLight(x,ox,oy,t){const c=x.canvas,W=c.width,H=c.height,[gx,gy]=toAbs(lift(P(0,-34),15)),bx=ox+gx,by=oy+gy;
   if(bx<-120||bx>W+120||by<-60||by>H+260)return;
@@ -838,7 +864,7 @@ function fxSky(x,ox,oy,t){const c=x.canvas,W=c.width,H=c.height;
       const fl=.85+.15*Math.sin(t/90);glow(toAbs(P(0,0)),26*fl,'rgba(255,140,40,.55)');for(const f of FIRES)glow(toAbs(f.p),15*fl,'rgba(255,130,40,.45)');
       glow(toAbs(lift(P(MINE.x-.6,MINE.y+1.2),40)),20,'rgba(255,190,90,.45)');glow(toAbs(lift(P(0,-34),60)),40,'rgba(200,220,255,.4)');glow(toAbs(P(0,34)),40,'rgba(255,70,20,.5)');
       x.globalCompositeOperation='source-over'}}
-  heavenLight(x,ox,oy,t)}
+  heavenLight(x,ox,oy,t);hellDark(x,ox,oy,t)}
 /* ---- living lake (patch24) ---- */
 const LAKE={ok:false,ax:0,ay:0,w:0,h:0,px:null,dep:null,cv:null,cx:null,img:null,rip:[],drops:[],fish:null,nextRain:0,nextFish:0,last:0,shade:[],walk:{}};
 function buildLake(world){try{
