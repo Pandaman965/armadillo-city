@@ -461,8 +461,8 @@ const WORKS=[{id:'wood',k:'w',n:'احتطب',st:'b',ic:PI.axe,at:[-25.7,11.1],hi
 {id:'dates',k:'t',n:'اجنِ التمر',st:'w',ic:PI.date,at:[-28.1,13.4],hint:'انقر على عذوق التمر حين تنضج وتلمع، قبل أن تسقط.'},
 {id:'clay',k:'c',n:'احفر الطين',st:'h',ic:PI.shovel,at:[-6.300000000000001,-18.9],hint:'انقر بسرعة لتحفر، وتوقّف حين يظهر الحجر وإلا خسرت من حفرك.'},
 {id:'water',k:'m',n:'املأ القربة',st:'b',ic:PI.bucket,at:[-11.3,-11.3],hint:'اضغط مطوّلاً لتصبّ الماء، وارفع إصبعك حين يصل الماء إلى الشريط الأخضر. ثلاث قِرَب.'},
-{id:'iron',k:'i',tr:'i',n:'استخرج الحديد',st:'b',ic:PI.ironx,at:[28.6,-24.6],far:1,hint:'دائرة تضيق حول عِرق الحديد: انقر حين تلامس الدائرة الذهبية. ست ضربات بالمعول.'},
-{id:'coal',k:'o',tr:'i',n:'استخرج الفحم',st:'b',ic:PI.coalx,at:[31.4,-23.4],far:1,hint:'دائرة تضيق حول عِرق الفحم: انقر حين تلامس الدائرة الذهبية. ست ضربات بالمعول.'}];
+{id:'iron',k:'i',tr:'i',n:'استخرج الحديد',st:'b',ic:PI.ironx,at:[28.6,-24.4],far:1,hint:'دائرة تضيق حول عِرق الحديد: انقر حين تلامس الدائرة الذهبية. ست ضربات بالمعول.'},
+{id:'coal',k:'o',tr:'i',n:'استخرج الفحم',st:'b',ic:PI.coalx,at:[33.9,-24.9],far:1,hint:'دائرة تضيق حول عِرق الفحم: انقر حين تلامس الدائرة الذهبية. ست ضربات بالمعول.'}];
 
 let OWNER=false,db=null,user=null,myId=null,people={},village=null,solo=false,loaded=false,queue=Promise.resolve(),curDay=dayId(),QTY=1;
 const invFrom=(location.hash.match(/^#inv-([a-z0-9]{4,12})$/)||[])[1]||null;
@@ -603,16 +603,57 @@ function hill(cx,cy,r,h,seed,c){const rr=mulberry(seed),n=12,base=[];for(let i=0
   faces.sort((a,b)=>a.y-b.y);return poly(base,c[2])+faces.map(f=>poly(f.p,f.x<pk[0]?c[0]:c[1])).join('')}
 const ROCK=['#b7a282','#8f7a5e','#6e5c45'],ROCK2=['#a8937a','#806b52','#5e4d3a'];
 const orePile=(x,y,c1,c2)=>{const p=P(x,y);return`<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})"><ellipse cx="2" cy="2" rx="22" ry="8" fill="#9c8462"/><path d="M-20 0l6-12 8-6 9 2 8 7 6 9z" fill="${c1}"/><path d="M3-16l8 7 6 9H2z" fill="${c2}"/><rect x="-8" y="-10" width="4" height="4" fill="${c2}"/><rect x="6" y="-6" width="4" height="3" fill="${c1}"/></g>`};
-function mineSite(){const M=MINE,it=[];
-  it.push({d:M.x+M.y-6,s:hill(M.x+.2,M.y-4.6,4.2,150,21,ROCK)});it.push({d:M.x+M.y-5,s:hill(M.x+3.6,M.y-1.6,3.6,120,22,ROCK2)});
-  it.push({d:M.x+M.y-4.5,s:hill(M.x-3.6,M.y-2.6,3.2,105,23,ROCK2)});it.push({d:M.x+M.y-3.4,s:hill(M.x-1.1,M.y-.7,2.6,80,24,ROCK)});
-  const e=P(M.x-.6,M.y+1.2);it.push({d:M.x+M.y-2.2,s:`<g transform="translate(${e[0].toFixed(1)} ${e[1].toFixed(1)})"><path d="M-26 4v-34a26 22 0 0 1 52 0v34z" fill="#6e5c45"/><path d="M-18 4v-28a18 16 0 0 1 36 0v28z" fill="#140d08"/><path d="M-21 4v-36M21 4v-36" stroke="#7a4f2a" stroke-width="6"/><path d="M-25-34h50" stroke="#5e3b1e" stroke-width="7"/><rect x="-9" y="-50" width="18" height="10" fill="#e9c46a"/><rect x="-7" y="-48" width="14" height="6" fill="#5e3b1e"/></g>`});
-  const r0=P(M.x-.8,M.y+1.6),r1=P(M.x-3.2,M.y+4),q0=P(M.x-.2,M.y+1.9),q1=P(M.x-2.6,M.y+4.3);let rail=`<line x1="${r0[0]}" y1="${r0[1]}" x2="${r1[0]}" y2="${r1[1]}" stroke="#5a5a5a" stroke-width="3"/><line x1="${q0[0]}" y1="${q0[1]}" x2="${q1[0]}" y2="${q1[1]}" stroke="#5a5a5a" stroke-width="3"/>`;
-  for(let t=0;t<=1;t+=.125){const a=mix(r0,r1,t),b=mix(q0,q1,t);rail=`<line x1="${(a[0]-3).toFixed(1)}" y1="${(a[1]-1).toFixed(1)}" x2="${(b[0]+3).toFixed(1)}" y2="${(b[1]+1).toFixed(1)}" stroke="#7a4f2a" stroke-width="4"/>`+rail}
-  it.push({d:M.x+M.y-1.9,s:rail});
-  it.push({d:M.x+M.y-1.2,s:box(M.x-1.6,M.y+2.9,.45,.32,12,['#5e3b1e','#7a4f2a','#5e3b1e'])+(()=>{const p=lift(P(M.x-1.6,M.y+2.9),12);return[[-6,-2,'#8c8f94'],[2,-3,'#b5562e'],[6,1,'#2a2622'],[-2,2,'#8c8f94']].map(([a,b,c])=>`<rect x="${p[0]+a-3}" y="${p[1]+b-3}" width="7" height="6" fill="${c}"/>`).join('')})()});
-  it.push({d:M.x+M.y-2.6,s:orePile(M.x-2.8,M.y+1.2,'#8c8f94','#b5562e')});it.push({d:M.x+M.y-2,s:orePile(M.x+.9,M.y+2.6,'#2a2622','#55504a')});
-  for(const[x,y]of[[M.x-4.5,M.y+2],[M.x+3,M.y+3.4],[M.x-1,M.y+5.2],[M.x+4.4,M.y+.8]])it.push({d:x+y,s:decorSvg({k:'r',x,y,s:1.3})});
+function mineSite(){const M=MINE,it=[],R=mulberry(91);
+  const L=(a,b,c,w)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}"/>`;
+  /* the massif: hills plus strata, cracks, ledges and dry shrubs */
+  it.push({d:M.x+M.y-6.5,s:hill(M.x+.6,M.y-5.4,4.6,175,21,ROCK)});it.push({d:M.x+M.y-5.6,s:hill(M.x+4.4,M.y-2.4,3.8,128,22,ROCK2)});
+  it.push({d:M.x+M.y-5.2,s:hill(M.x-4.2,M.y-3.4,3.4,112,23,ROCK2)});
+  {let t='';for(const[x,y,h,w]of[[M.x-.6,M.y-3.2,96,40],[M.x+1.8,M.y-4.2,120,46],[M.x-2.8,M.y-2.6,70,30],[M.x+3.4,M.y-1.6,66,34],[M.x+.4,M.y-5.6,150,30]]){const q=lift(P(x,y),h);t+=`<path d="M${(q[0]-w/2).toFixed(1)} ${q[1].toFixed(1)}q${w/2} -5 ${w} 2" stroke="#6b5840" stroke-width="2.5" fill="none"/><path d="M${(q[0]-w/2+4).toFixed(1)} ${(q[1]+9).toFixed(1)}q${w/2-4} -4 ${w-8} 1" stroke="#c9b490" stroke-width="1.6" fill="none"/>`}
+   for(const[x,y,h]of[[M.x+1.2,M.y-3.4,60],[M.x-1.9,M.y-3.9,84],[M.x+3.0,M.y-3.0,88]]){const q=lift(P(x,y),h);t+=`<path d="M${q[0].toFixed(1)} ${q[1].toFixed(1)}l-4 10l5 7l-3 9" stroke="#4e3f2e" stroke-width="2" fill="none"/>`}
+   for(const[x,y,h]of[[M.x-2.4,M.y-1.8,40],[M.x+2.6,M.y-.6,36],[M.x+.2,M.y-4.4,110]]){const q=lift(P(x,y),h);t+=`<g fill="#7d8a4a"><rect x="${(q[0]-5).toFixed(1)}" y="${(q[1]-4).toFixed(1)}" width="3" height="5"/><rect x="${(q[0]-1).toFixed(1)}" y="${(q[1]-7).toFixed(1)}" width="3" height="8"/><rect x="${(q[0]+3).toFixed(1)}" y="${(q[1]-3).toFixed(1)}" width="3" height="4"/></g>`}
+   it.push({d:M.x+M.y-4.8,s:t})}
+  /* rock face the tunnel is cut into */
+  it.push({d:M.x+M.y-3.8,s:hill(M.x-.9,M.y-.9,2.9,92,24,ROCK)});
+  const e=P(M.x-.6,M.y+1.2);
+  it.push({d:M.x+M.y-2.4,s:`<g transform="translate(${e[0].toFixed(1)} ${e[1].toFixed(1)}) scale(1.4)">
+    <path d="M-46 6l-6-22 8-26 16-14 20-6 22 2 18 12 10 22-4 32z" fill="#8a765a"/><path d="M-46 6l-6-22 8-26 16-14 20-6-8 10-14 12-10 20-2 26z" fill="#a8916f"/><path d="M38 6l4-32-10-22-10-8 6 14 6 20-2 28z" fill="#6e5c45"/>
+    <path d="M-28 6v-38q28-30 56 0v38z" fill="#2a1c12"/><path d="M-22 6v-34q22-24 44 0v34z" fill="#160e09"/><path d="M-15 6v-29q15-17 30 0v29z" fill="#0a0604"/>
+    <circle cx="2" cy="-18" r="2.5" fill="#e9a23b"/><circle cx="2" cy="-18" r="6" fill="#e9a23b" opacity=".18"/>
+    <path d="M-14 6l11-24M14 6l-10-24" stroke="#3a3632" stroke-width="2"/><path d="M-10 0h20M-7-7h14M-5-13h10" stroke="#3a2414" stroke-width="2"/>
+    <rect x="-33" y="-42" width="9" height="48" fill="#8a5a2e"/><rect x="-33" y="-42" width="3" height="48" fill="#b07a44"/><rect x="-26" y="-42" width="2" height="48" fill="#5e3b1e"/>
+    <rect x="24" y="-42" width="9" height="48" fill="#8a5a2e"/><rect x="24" y="-42" width="3" height="48" fill="#b07a44"/><rect x="31" y="-42" width="2" height="48" fill="#5e3b1e"/>
+    <rect x="-38" y="-50" width="76" height="10" fill="#7a4f2a"/><rect x="-38" y="-50" width="76" height="3" fill="#a8743f"/><rect x="-38" y="-42" width="76" height="2" fill="#4a2e18"/>
+    <rect x="-40" y="-50" width="5" height="10" fill="#c9965a"/><rect x="35" y="-50" width="5" height="10" fill="#c9965a"/>
+    <path d="M-24-40l9 9M24-40l-9 9" stroke="#6a4424" stroke-width="4"/>
+    <g fill="#3a3632"><rect x="-30" y="-47" width="2" height="2"/><rect x="28" y="-47" width="2" height="2"/><rect x="-1" y="-47" width="2" height="2"/></g>
+    <path d="M-12-40v6M12-40v6" stroke="#c9b490" stroke-width="1.2"/><rect x="-15" y="-35" width="30" height="13" fill="#c9965a" stroke="#5e3b1e" stroke-width="2"/>
+    <path d="M-8-25l16-8M-8-33l16 8" stroke="#3a3632" stroke-width="2.4"/><path d="M-10-34q3-1 4 2M10-34q-3-1-4 2" stroke="#8c8f94" stroke-width="2.4" fill="none"/>
+    <path d="M33-38h8v6" stroke="#3a3632" stroke-width="1.5" fill="none"/><rect x="37" y="-32" width="8" height="10" fill="#2a2622"/><rect x="38" y="-31" width="6" height="7" fill="#ffd27a"/><circle cx="41" cy="-27" r="11" fill="#ffd27a" opacity=".16"/>
+    <g fill="#6e5c45"><rect x="-44" y="0" width="8" height="5"/><rect x="-36" y="2" width="5" height="4"/><rect x="34" y="1" width="7" height="5"/><rect x="42" y="3" width="4" height="3"/></g></g>`});
+  /* rails out of the door, curving away to the left (never under Lars), with sleepers and a cart */
+  const RP=[[M.x-.62,M.y+1.45],[M.x-.78,M.y+2.3],[M.x-1.2,M.y+3.1],[M.x-1.9,M.y+3.8],[M.x-2.8,M.y+4.3],[M.x-3.8,M.y+4.55]];
+  {let sl='',ra='',rb='';const pts=[];for(let k=0;k<RP.length-1;k++)for(let t=0;t<1;t+=.25){const a=RP[k],b=RP[k+1];pts.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}pts.push(RP[RP.length-1]);
+   const off=(i,sg)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return P(pts[i][0]-dy/l*.2*sg,pts[i][1]+dx/l*.2*sg)};
+   for(let i=0;i<pts.length;i++){const a=off(i,1.5),b=off(i,-1.5);sl+=L(a,b,'#6a4424',4)+L([a[0],a[1]-1],[b[0],b[1]-1],'#8a5a2e',1.2)}
+   ra=pts.map((_,i)=>off(i,1)).map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');rb=pts.map((_,i)=>off(i,-1)).map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
+   it.push({d:M.x+M.y-1.6,s:sl+`<path d="${ra}" stroke="#4a4a4e" stroke-width="3" fill="none"/><path d="${rb}" stroke="#4a4a4e" stroke-width="3" fill="none"/><path d="${ra}" stroke="#9a9ca2" stroke-width="1" fill="none"/><path d="${rb}" stroke="#9a9ca2" stroke-width="1" fill="none"/>`})}
+  {const cx=M.x-2.1,cy=M.y+3.95;let c=box(cx,cy,.42,.3,13,['#8a5a2e','#6a4424','#4a2e18'],4);const t=lift(P(cx,cy),17);
+   c+=[[-10,-3,'#8c8f94'],[-3,-6,'#b5562e'],[4,-4,'#2a2622'],[9,-1,'#8c8f94'],[0,-1,'#55504a'],[-6,1,'#b5562e']].map(([a,b,col])=>`<rect x="${(t[0]+a-3).toFixed(1)}" y="${(t[1]+b-3).toFixed(1)}" width="7" height="6" fill="${col}"/>`).join('');
+   for(const[u,v]of[[-.3,.3],[.3,.3]]){const q=lift(P(cx+u,cy+v),3);c+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4" fill="#2a2622"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="1.5" fill="#8c8f94"/>`}
+   it.push({d:cx+cy+.5,s:c})}
+  /* ore piles: iron on the left of the door, coal on the right */
+  const bigPile=(x,y,c1,c2,c3)=>{const q=P(x,y);let g=`<ellipse cx="${q[0].toFixed(1)}" cy="${(q[1]+3).toFixed(1)}" rx="34" ry="11" fill="#9c8462"/>`;
+    for(let k=0;k<22;k++){const a=R()*6.283,r=R(),dx=Math.cos(a)*r*26,dy=Math.sin(a)*r*8-(1-r)*16;g+=`<rect x="${(q[0]+dx-4).toFixed(1)}" y="${(q[1]+dy-4).toFixed(1)}" width="${7+Math.floor(R()*4)}" height="${5+Math.floor(R()*3)}" fill="${k%3===0?c2:k%5===0?c3:c1}"/>`}
+    return g+`<rect x="${(q[0]-2).toFixed(1)}" y="${(q[1]-15).toFixed(1)}" width="2" height="2" fill="#ffffff"/><rect x="${(q[0]+9).toFixed(1)}" y="${(q[1]-7).toFixed(1)}" width="2" height="2" fill="#ffffff"/>`};
+  it.push({d:M.x+M.y-2.0,s:bigPile(M.x-3.0,M.y+1.15,'#8c8f94','#b5562e','#6e7176')});
+  it.push({d:M.x+M.y-1.4,s:bigPile(M.x+3.4,M.y+.1,'#2a2622','#55504a','#14110f')});
+  /* crates, barrel, timber stack, pickaxe, lantern post */
+  const crate=(x,y,z=0)=>box(x,y,.26,.26,15,['#c9965a','#a57440','#7a5530'],z)+(()=>{const a=lift(P(x-.26,y+.26),z+2),b=lift(P(x+.26,y+.26),z+13),c2=lift(P(x+.26,y+.26),z+2),d=lift(P(x-.26,y+.26),z+13);return L(a,b,'#7a5530',1.6)+L(c2,d,'#7a5530',1.6)})();
+  it.push({d:M.x+3.6+M.y+1.6,s:crate(M.x+3.6,M.y+1.6)+crate(M.x+3.62,M.y+1.62,15)+crate(M.x+3.0,M.y+2.05)});
+  {const q=P(M.x+4.4,M.y+1.0);it.push({d:M.x+M.y+5.4,s:`<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})"><ellipse cy="1" rx="10" ry="4" fill="#00000022"/><path d="M-8 0v-20q8-3 16 0v20q-8 3-16 0z" fill="#8a5a2e"/><path d="M-8-15q8 3 16 0M-8-5q8 3 16 0" stroke="#3a3632" stroke-width="2" fill="none"/><ellipse cy="-20" rx="8" ry="3" fill="#6a4424"/></g>`})}
+  it.push({d:M.x+M.y+1.0,s:box(M.x-4.2,M.y+2.6,.75,.12,5,WOOD)+box(M.x-4.2,M.y+2.88,.75,.12,5,WOOD)+box(M.x-4.2,M.y+2.74,.75,.12,5,WOOD,5)});
+  {const a=lift(P(M.x-3.5,M.y+.2),0),b=lift(P(M.x-3.5,M.y+.2),30);it.push({d:M.x+M.y-3.2,s:L(a,b,'#7a4f2a',3)+`<path d="M${(b[0]-10).toFixed(1)} ${(b[1]+4).toFixed(1)}q10-8 20 0" stroke="#8c8f94" stroke-width="3" fill="none"/>`})}
+    for(const[x,y]of[[M.x-5,M.y+2.2],[M.x+4.6,M.y+3.6],[M.x-1.6,M.y+5.6],[M.x+5,M.y+.4]])it.push({d:x+y,s:decorSvg({k:'r',x,y,s:1.3})});
   return it}
 const MINEITEMS=mineSite();
 /* the gates to the two worlds: a golden arch of light up north, a lava crack down south */
@@ -677,7 +718,7 @@ const scaffold=(x,y,a,h)=>{const c=[P(x-a,y-a),P(x+a,y-a),P(x+a,y+a),P(x-a,y+a)]
   let s='';for(const p of c)s+=L(p,lift(p,h),4);for(let i=0;i<4;i++){const p=c[i],q=c[(i+1)%4];s+=L(lift(p,h),lift(q,h),3)+L(lift(p,h*.5),lift(q,h*.5),3)}
   return s+box(x+a+.3,y+a*.2,.22,.2,9,['#c9965a','#a57440','#7a5530'])+box(x+a*.2,y+a+.35,.3,.12,4,['#e0a874','#c98b55','#8f5a32'])};
 function drawWorld(){const set=builtSet(village),today=dayId(),{votes}=sumDay(today),proj=village?.proj||null,lead=proj?null:winner(options(today,busySet(village)),votes);
-  {const L=NPC_BY.lars;if(L){const ok=mineOk(meN());L.x=ok?33.2:30.9;L.y=ok?-22.6:-24.2}}
+  {const L=NPC_BY.lars;if(L){const ok=mineOk(meN());L.x=ok?33.6:31.75;L.y=ok?-22.2:-25.3}}
   /* المقرود waits in front of the majlis site, and sits inside the tent once it is built */
   {const m=typeof NPC_BY!=='undefined'&&NPC_BY.maqrood;if(m){m.hide=set.has('majlis');if(m.hide){m.x=-4.5;m.y=6.05}else{m.x=-4.0;m.y=7.1}}}
   const items=[...PITITEMS,...WPROPS,...MINEITEMS,...GATEITEMS];LABELS=[];TARGETS=[[1.7,1.3],[-1.5,1.6],...WORKS.filter(w=>!w.far).map(w=>w.at)];
@@ -688,7 +729,7 @@ function drawWorld(){const set=builtSet(village),today=dayId(),{votes}=sumDay(to
     if(b.id==='palms'){if(on||gh){items.push({d:b.gx+b.gy+5,s:`<g ${gh?'opacity=".4"':''}>${BLD.palms(b.gx,b.gy).s}</g>`})}LABELS.push({p:P(POND.x,POND.y),h:16,t:on?b.n:gh?tag:'الواحة',acc:gh});continue}
     if(on||gh){const o=BLD[b.id](b.gx,b.gy);items.push({d:b.gx+b.gy,s:`<g ${gh?'opacity=".4"':''}>${o.s}</g>`});LABELS.push({p:P(b.gx,b.gy),h:o.h,t:tag,acc:gh});if(on)TARGETS.push([b.gx+b.r+.5,b.gy+.5])}
     else{const a=b.r*.9;items.push({d:-99,s:poly([P(b.gx-a,b.gy-a),P(b.gx+a,b.gy-a),P(b.gx+a,b.gy+a),P(b.gx-a,b.gy+a)],'#e3c088','stroke="#8a6a3c" stroke-width="4" stroke-dasharray="12 10"')})}}
-  items.push({d:0,s:hearth()});LABELS.push({p:P(0,0),h:34,t:'الموقد'});LABELS.push({p:P(PIT.x+1.6,PIT.y-1.5),h:16,t:'حفرة الطين',minor:1});LABELS.push({p:P(GROVE.x,GROVE.y),h:70,t:'🌴 بستان الطبيعة',acc:false});LABELS.push({p:P(-25.099999999999998,10.5),h:30,t:'الحطب',minor:1});LABELS.push({p:P(-28.5,13.3),h:76,t:'التمر',minor:1});LABELS.push({p:P(MINE.x+1.4,MINE.y-2.2),h:150,t:'المنجم'});LABELS.push({p:P(0,-34),h:150,t:'بوابة جوبيتر'});LABELS.push({p:P(0,34),h:150,t:'بوابة الجحيم'});LABELS.push({p:P(MINE.x-2.8,MINE.y+1.2),h:22,t:'الحديد',minor:1});LABELS.push({p:P(MINE.x+.9,MINE.y+2.6),h:22,t:'الفحم',minor:1});
+  items.push({d:0,s:hearth()});LABELS.push({p:P(0,0),h:34,t:'الموقد'});LABELS.push({p:P(PIT.x+1.6,PIT.y-1.5),h:16,t:'حفرة الطين',minor:1});LABELS.push({p:P(GROVE.x,GROVE.y),h:70,t:'🌴 بستان الطبيعة',acc:false});LABELS.push({p:P(-25.099999999999998,10.5),h:30,t:'الحطب',minor:1});LABELS.push({p:P(-28.5,13.3),h:76,t:'التمر',minor:1});LABELS.push({p:P(MINE.x+1.4,MINE.y-2.2),h:150,t:'المنجم'});LABELS.push({p:P(0,-34),h:150,t:'بوابة جوبيتر'});LABELS.push({p:P(0,34),h:150,t:'بوابة الجحيم'});LABELS.push({p:P(MINE.x-3.0,MINE.y+1.15),h:30,t:'الحديد',minor:1});LABELS.push({p:P(MINE.x+3.4,MINE.y+.1),h:30,t:'الفحم',minor:1});
   {const mn=meN();for(const q of NPCS){if(q.hide)continue;const m=npcMark(mn,q),hot=m==='new'||m==='ready';LABELS.push({p:P(q.x,q.y),h:q.tall||(q.pet?26:46),t:q.n,minor:!hot,acc:hot,fn:()=>{const k=npcMark(meN(),q);return k==='ready'?`${q.n} ✓`:k==='new'?`${q.n} !`:q.n}})}}
   HOME={};FIRES=[];Object.entries(people).sort((a,b)=>(a[1].joined||0)-(b[1].joined||0)).slice(0,SLOTS.length).forEach(([id,raw],i)=>{const[x,y]=SLOTS[i],p=norm(raw),lv=effLv(id,raw),bd=building(id,raw);
     HOME[id]=[x+1.15,y+1.15];items.push({d:x+y,s:vhouse(x,y,lv,CLOTH[p.look.c],hash(id))+(bd?scaffold(x,y,lv>=3?1:.9,lv>=3?44:30):'')});
@@ -874,7 +915,7 @@ const NPCS_ALL=[
  q:[{t:'اشتغل في المنجم مرتين، وهو يراقبك',ev:'mine',n:2,rw:{coin:15,xp:['i',10]}},{t:'هات له ٤ فحم، يقول الجو بارد',give:{o:4},rw:{coin:15,st:['b',3]}},{t:'٤ مرات في المنجم وتصير من جماعته',ev:'mine',n:4,rw:{coin:25,inv:{i:4}}}]},
 {id:'rico',n:'rico',x:-8.65,y:-19.25,dig:1,port:'rico_mud',pet:'cat',hi:'ريكو (يطلع من الحفرة ووجهه كله طين، ويخبي شي ورا ظهره): مياو… أنا؟ ما سويت شي! بس… عندي مقلب للحاكم، تبي تساعدني؟',bye:'ريكو: المقلب نجح والحاكم يدوّر علينا! أنا ما أعرفك… مياو.',
  q:[{t:'اجنِ التمر ٣ مرات، بنخبيه عن الحاكم',ev:'work:dates',n:3,rw:{coin:12,xp:['t',10]}},{t:'اجمع ١٥ تمرة، نحتاجها للمقلب الكبير',ev:'gain:t',n:15,rw:{coin:15}},{t:'العب قطف التمر مرتين وشتّت انتباه العقارب',ev:'play',n:2,rw:{coin:20,luck:10}}]},
-{id:'lars',n:'Lars',x:30.9,y:-24.2,pet:'karawan',giant:1,tall:175,hi:'(كروان عملاق يسدّ باب المنجم، يرفع قنزعته وينفخ ريشه) صفّووور! أنا لارس، حارس المنجم. ما أحد ينزل تحت قبل ما يثبت إنه قدّها.',bye:'لارس يرفع قنزعته ويتنحّى عن الباب: المنجم مفتوح لك. انتبه لنفسك تحت!',
+{id:'lars',n:'Lars',x:31.75,y:-25.3,pet:'karawan',giant:1,tall:175,hi:'(كروان عملاق يسدّ باب المنجم، يرفع قنزعته وينفخ ريشه) صفّووور! أنا لارس، حارس المنجم. ما أحد ينزل تحت قبل ما يثبت إنه قدّها.',bye:'لارس يرفع قنزعته ويتنحّى عن الباب: المنجم مفتوح لك. انتبه لنفسك تحت!',
  q:[{t:'اجمع ١٢ خشباً، النفق يحتاج دعامات',ev:'gain:w',n:12,rw:{coin:15,xp:['w',10]}},{t:'احصل على ٨٥٪ أو أكثر في العمل مرتين، المنجم ما يرحم الضعفاء',ev:'perf',n:2,rw:{coin:20}},{t:'هات للحارس ١٠ تمر، الحراسة تجوّع',give:{t:10},rw:{coin:25,luck:10}}]},
 {id:'maqrood',n:'المقرود',x:-4.0,y:7.1,pet:'horse',tall:38,hi:'المقرود، حاكم ارماديلو (يعدّل بشته): القرية تحتاج ناس شغّيلة… وأنا أراقب كل شي.',bye:'بأمر الحاكم المقرود: أنت من وجهاء ارماديلو.',
  q:[{t:'ادفع ٥ دراهم رسوم البلدية… وبترجع لك مضاعفة',give:{coin:5},rw:{coin:12}},{t:'سلّم طلباً للقرية من السوق، الحاكم يراقب الاقتصاد',ev:'order',n:1,rw:{coin:15,st:['he',3]}},{t:'جهّز ضيافة المجلس: ٥ تمر و٥ ماء',give:{t:5,m:5},rw:{coin:25,luck:10}}]},
@@ -1419,7 +1460,7 @@ function vaultNeeds(n){return[{t:'مستوى التعدين',have:jl(n.jobs.i).L
 function vaultOpen(){const n=meN();if(!n||n.vault)return;if(!vaultNeeds(n).every(r=>r.have>=r.need)){toast('لم تكتمل مهمة مفتاح القبو بعد');return}
   for(const[k,v]of Object.entries(VAULT.give))n.inv[k]-=v;n.vault=1;saveMe(n);toast('انفتح القبو! yota الحتوته بانتظارك.');mnPanel()}
 let MN=0,VT=0,vtPing=0;const mnc=$('#mnc'),mnx=mnc.getContext('2d'),vtc=$('#vtc'),vtx=vtc.getContext('2d');
-function enterMine(){const n=meN();if(!n){openJoin();return}if(WG||PEND)return;if(!mineOk(n)){openLarsGate();return}$('#drawer').hidden=true;markBar();const g=[MINE.x-1.6,MINE.y+2.6],wk=WK[myId];
+function enterMine(){const n=meN();if(!n){openJoin();return}if(WG||PEND)return;if(!mineOk(n)){openLarsGate();return}$('#drawer').hidden=true;markBar();const g=[MINE.x-1.2,MINE.y+2.5],wk=WK[myId];
   if(!wk||still){openMine();return}route(wk,g[0],g[1]);wk.wait=0;wk.fast=Math.max(3.5,Math.hypot(g[0]-wk.x,g[1]-wk.y)/7);wk.goal='mine';PEND='mine';FOLLOW=true;
   toast('في الطريق إلى المنجم…');clearTimeout(pendT);pendT=setTimeout(()=>{if(PEND==='mine'&&wk.goal){wk.goal=null;wk.fast=0;wk.path=[];FOLLOW=false;openMine()}},25000)}
 function openMine(){PEND=null;clearTimeout(pendT);$('#mineIn').hidden=false;mnPanel();cancelAnimationFrame(MN);MN=requestAnimationFrame(mnDraw);setTimeout(()=>$('#mnCoal').focus(),50)}
