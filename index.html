@@ -718,7 +718,7 @@ const scaffold=(x,y,a,h)=>{const c=[P(x-a,y-a),P(x+a,y-a),P(x+a,y+a),P(x-a,y+a)]
   let s='';for(const p of c)s+=L(p,lift(p,h),4);for(let i=0;i<4;i++){const p=c[i],q=c[(i+1)%4];s+=L(lift(p,h),lift(q,h),3)+L(lift(p,h*.5),lift(q,h*.5),3)}
   return s+box(x+a+.3,y+a*.2,.22,.2,9,['#c9965a','#a57440','#7a5530'])+box(x+a*.2,y+a+.35,.3,.12,4,['#e0a874','#c98b55','#8f5a32'])};
 function drawWorld(){const set=builtSet(village),today=dayId(),{votes}=sumDay(today),proj=village?.proj||null,lead=proj?null:winner(options(today,busySet(village)),votes);
-  {const L=NPC_BY.lars;if(L){const ok=mineOk(meN());L.x=ok?33.6:31.75;L.y=ok?-22.2:-25.3}}
+  {const L=NPC_BY.lars;if(L){const ok=mineOk(meN());L.x=ok?33.6:31.55;L.y=ok?-22.2:-23.65}}
   /* المقرود waits in front of the majlis site, and sits inside the tent once it is built */
   {const m=typeof NPC_BY!=='undefined'&&NPC_BY.maqrood;if(m){m.hide=set.has('majlis');if(m.hide){m.x=-4.5;m.y=6.05}else{m.x=-4.0;m.y=7.1}}}
   const items=[...PITITEMS,...WPROPS,...MINEITEMS,...GATEITEMS];LABELS=[];TARGETS=[[1.7,1.3],[-1.5,1.6],...WORKS.filter(w=>!w.far).map(w=>w.at)];
@@ -915,7 +915,7 @@ const NPCS_ALL=[
  q:[{t:'اشتغل في المنجم مرتين، وهو يراقبك',ev:'mine',n:2,rw:{coin:15,xp:['i',10]}},{t:'هات له ٤ فحم، يقول الجو بارد',give:{o:4},rw:{coin:15,st:['b',3]}},{t:'٤ مرات في المنجم وتصير من جماعته',ev:'mine',n:4,rw:{coin:25,inv:{i:4}}}]},
 {id:'rico',n:'rico',x:-8.65,y:-19.25,dig:1,port:'rico_mud',pet:'cat',hi:'ريكو (يطلع من الحفرة ووجهه كله طين، ويخبي شي ورا ظهره): مياو… أنا؟ ما سويت شي! بس… عندي مقلب للحاكم، تبي تساعدني؟',bye:'ريكو: المقلب نجح والحاكم يدوّر علينا! أنا ما أعرفك… مياو.',
  q:[{t:'اجنِ التمر ٣ مرات، بنخبيه عن الحاكم',ev:'work:dates',n:3,rw:{coin:12,xp:['t',10]}},{t:'اجمع ١٥ تمرة، نحتاجها للمقلب الكبير',ev:'gain:t',n:15,rw:{coin:15}},{t:'العب قطف التمر مرتين وشتّت انتباه العقارب',ev:'play',n:2,rw:{coin:20,luck:10}}]},
-{id:'lars',n:'Lars',x:31.75,y:-25.3,pet:'karawan',giant:1,tall:175,hi:'(كروان عملاق يسدّ باب المنجم، يرفع قنزعته وينفخ ريشه) صفّووور! أنا لارس، حارس المنجم. ما أحد ينزل تحت قبل ما يثبت إنه قدّها.',bye:'لارس يرفع قنزعته ويتنحّى عن الباب: المنجم مفتوح لك. انتبه لنفسك تحت!',
+{id:'lars',n:'Lars',x:31.55,y:-23.65,pet:'karawan',giant:1,tall:175,hi:'(كروان عملاق يسدّ باب المنجم، يرفع قنزعته وينفخ ريشه) صفّووور! أنا لارس، حارس المنجم. ما أحد ينزل تحت قبل ما يثبت إنه قدّها.',bye:'لارس يرفع قنزعته ويتنحّى عن الباب: المنجم مفتوح لك. انتبه لنفسك تحت!',
  q:[{t:'اجمع ١٢ خشباً، النفق يحتاج دعامات',ev:'gain:w',n:12,rw:{coin:15,xp:['w',10]}},{t:'احصل على ٨٥٪ أو أكثر في العمل مرتين، المنجم ما يرحم الضعفاء',ev:'perf',n:2,rw:{coin:20}},{t:'هات للحارس ١٠ تمر، الحراسة تجوّع',give:{t:10},rw:{coin:25,luck:10}}]},
 {id:'maqrood',n:'المقرود',x:-4.0,y:7.1,pet:'horse',tall:38,hi:'المقرود، حاكم ارماديلو (يعدّل بشته): القرية تحتاج ناس شغّيلة… وأنا أراقب كل شي.',bye:'بأمر الحاكم المقرود: أنت من وجهاء ارماديلو.',
  q:[{t:'ادفع ٥ دراهم رسوم البلدية… وبترجع لك مضاعفة',give:{coin:5},rw:{coin:12}},{t:'سلّم طلباً للقرية من السوق، الحاكم يراقب الاقتصاد',ev:'order',n:1,rw:{coin:15,st:['he',3]}},{t:'جهّز ضيافة المجلس: ٥ تمر و٥ ماء',give:{t:5,m:5},rw:{coin:25,luck:10}}]},
