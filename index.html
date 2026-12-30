@@ -798,6 +798,27 @@ function fxGround(x,ox,oy,t,all){const dt=Math.min(80,t-(FX.last||t));FX.last=t;
   FX.parts=FX.parts.filter(q=>q.age<q.life);
   for(const q of FX.parts){if(!q.ground)continue;x.globalAlpha=q.a*(1-q.age/q.life);x.fillStyle=q.c;x.fillRect(Math.round(ox+q.x),Math.round(oy+q.y),q.sz,q.sz)}x.globalAlpha=1}
 const FXHOURS=[[0,'#5664a8',1],[4,'#7d86b8',1],[5,'#f2c2a6',1],[6,null,0],[15,'#ffe6bf',1],[17,'#ffbf94',1],[18,'#b48aa8',1],[19,'#5664a8',1]];
+
+const HEAVEN={motes:[]};
+function heavenLight(x,ox,oy,t){const c=x.canvas,W=c.width,H=c.height,[gx,gy]=toAbs(lift(P(0,-34),15)),bx=ox+gx,by=oy+gy;
+  if(bx<-120||bx>W+120||by<-60||by>H+260)return;
+  const night=FX.hour>=18||FX.hour<5,k=(night?.62:1)*(.85+.15*Math.sin(t/1400));x.save();x.globalCompositeOperation='screen';
+  /* main beam from the sky, widening toward the gate */
+  {const top=Math.min(by-260,-10),g=x.createLinearGradient(0,top,0,by);g.addColorStop(0,'rgba(255,248,214,0)');g.addColorStop(.5,`rgba(255,240,190,${.13*k})`);g.addColorStop(.86,`rgba(255,236,170,${.26*k})`);g.addColorStop(1,'rgba(255,236,170,0)');
+   x.fillStyle=g;x.beginPath();x.moveTo(bx-10,top);x.lineTo(bx+10,top);x.lineTo(bx+30,by+8);x.lineTo(bx-30,by+8);x.closePath();x.fill()}
+  /* fanning god rays */
+  for(let i=0;i<7;i++){const a=(i-3)*.13,br=.5+.5*Math.sin(t/900+i*1.7);if(br<.15)continue;const len=230,tx=bx+Math.sin(a)*-len*.55,ty=by-len;
+    const g=x.createLinearGradient(tx,ty,bx,by);g.addColorStop(0,'rgba(255,250,220,0)');g.addColorStop(1,`rgba(255,240,190,${.12*br*k})`);x.fillStyle=g;x.beginPath();x.moveTo(tx-3,ty);x.lineTo(tx+3,ty);x.lineTo(bx+Math.sin(a)*40+6,by);x.lineTo(bx+Math.sin(a)*40-6,by);x.closePath();x.fill()}
+  /* halo around the arch and pool of light on the steps */
+  const halo=(cx,cy,r,a)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(255,246,200,${a})`);g.addColorStop(1,'rgba(255,246,200,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)};
+  halo(bx,by-38,34,.42*k);halo(bx,by-14,22,.35*k);
+  x.save();x.translate(bx,by+2);x.scale(1,.42);halo(0,0,46,.38*k);x.restore();
+  x.restore();
+  /* drifting light motes inside the beam */
+  if(HEAVEN.motes.length<26&&Math.random()<.3)HEAVEN.motes.push({u:(Math.random()-.5),y:-(120+Math.random()*140),v:.008+Math.random()*.01,ph:Math.random()*6});
+  for(const m of HEAVEN.motes){m.y+=m.v*16;const yy=by+m.y,xx=bx+m.u*(20+(-m.y)*-.0)+Math.sin(t/700+m.ph)*2;const tw=.5+.5*Math.sin(t/220+m.ph*3);
+    x.globalAlpha=.55+.45*tw;x.fillStyle=tw>.7?'#ffffff':'#ffe9a8';x.fillRect(Math.round(xx),Math.round(yy),1,1);if(tw>.9){x.globalAlpha=.4;x.fillRect(Math.round(xx)-1,Math.round(yy),3,1);x.fillRect(Math.round(xx),Math.round(yy)-1,1,3)}}
+  x.globalAlpha=1;HEAVEN.motes=HEAVEN.motes.filter(m=>m.y<-4)}
 function fxSky(x,ox,oy,t){const c=x.canvas,W=c.width,H=c.height;
   for(const q of FX.parts){if(q.ground)continue;const k=q.age/q.life,sz=q.grow?1+Math.floor(k*3):q.sz;x.globalAlpha=q.a*(1-k);x.fillStyle=q.c;x.fillRect(Math.round(ox+q.x)-(sz>>1),Math.round(oy+q.y)-(sz>>1),sz,sz)}x.globalAlpha=1;
   /* wind-blown sand */
@@ -816,7 +837,8 @@ function fxSky(x,ox,oy,t){const c=x.canvas,W=c.width,H=c.height;
     if(FX.hour>=18||FX.hour<5){x.globalCompositeOperation='screen';const glow=(p,r,col)=>{const[a,b]=[ox+p[0],oy+p[1]];if(a<-r||b<-r||a>W+r||b>H+r)return;const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(a-r,b-r,r*2,r*2)};
       const fl=.85+.15*Math.sin(t/90);glow(toAbs(P(0,0)),26*fl,'rgba(255,140,40,.55)');for(const f of FIRES)glow(toAbs(f.p),15*fl,'rgba(255,130,40,.45)');
       glow(toAbs(lift(P(MINE.x-.6,MINE.y+1.2),40)),20,'rgba(255,190,90,.45)');glow(toAbs(lift(P(0,-34),60)),40,'rgba(200,220,255,.4)');glow(toAbs(P(0,34)),40,'rgba(255,70,20,.5)');
-      x.globalCompositeOperation='source-over'}}}
+      x.globalCompositeOperation='source-over'}}
+  heavenLight(x,ox,oy,t)}
 /* ---- living lake (patch24) ---- */
 const LAKE={ok:false,ax:0,ay:0,w:0,h:0,px:null,dep:null,cv:null,cx:null,img:null,rip:[],drops:[],fish:null,nextRain:0,nextFish:0,last:0,shade:[],walk:{}};
 function buildLake(world){try{
