@@ -646,6 +646,9 @@ function mineSite(){const M=MINE,it=[],R=mulberry(91);
     return c};
   it.push({d:M.x-1.5+M.y+3.45,s:cart(M.x-1.5,M.y+3.45,['#8c8f94','#b5562e','#6e7176','#a3a6ab','#c9683a'])});
   it.push({d:M.x-3.1+M.y+4.4,s:cart(M.x-3.1,M.y+4.4,['#2a2622','#14110f','#3e3934','#1d1a17'])});
+  const lampPost=(x,y)=>{const q=P(x,y);return`<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})"><ellipse cy="1" rx="7" ry="2.5" fill="#00000026"/><rect x="-2" y="-52" width="4" height="52" fill="#6a4424"/><rect x="-2" y="-52" width="1" height="52" fill="#8a5a2e"/><path d="M0-50h10v5" stroke="#3a3632" stroke-width="1.6" fill="none"/><rect x="5" y="-45" width="10" height="12" fill="#2a2622"/><rect x="6" y="-44" width="8" height="9" fill="#ffd27a"/><rect x="5" y="-47" width="10" height="2" fill="#3a3632"/></g>`};
+  it.push({d:M.x-1.0+M.y+4.0,s:lampPost(M.x-1.0,M.y+4.0)});it.push({d:M.x-2.9+M.y+5.2,s:lampPost(M.x-2.9,M.y+5.2)});
+  {const q=lift(P(M.x-3.0,M.y+.2),30);it.push({d:M.x+M.y-2.3,s:`<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})"><path d="M-6 0h8v4" stroke="#3a3632" stroke-width="1.6" fill="none"/><rect x="-2" y="4" width="9" height="11" fill="#2a2622"/><rect x="-1" y="5" width="7" height="8" fill="#ffd27a"/></g>`})}
   /* crates, barrel, timber stack, pickaxe, lantern post */
   const crate=(x,y,z=0)=>box(x,y,.26,.26,15,['#c9965a','#a57440','#7a5530'],z)+(()=>{const a=lift(P(x-.26,y+.26),z+2),b=lift(P(x+.26,y+.26),z+13),c2=lift(P(x+.26,y+.26),z+2),d=lift(P(x-.26,y+.26),z+13);return L(a,b,'#7a5530',1.6)+L(c2,d,'#7a5530',1.6)})();
   it.push({d:M.x+3.6+M.y+1.6,s:crate(M.x+3.6,M.y+1.6)+crate(M.x+3.62,M.y+1.62,15)+crate(M.x+3.0,M.y+2.05)});
@@ -728,7 +731,7 @@ function drawWorld(){const set=builtSet(village),today=dayId(),{votes}=sumDay(to
     if(b.id==='palms'){if(on||gh){items.push({d:b.gx+b.gy+5,s:`<g ${gh?'opacity=".4"':''}>${BLD.palms(b.gx,b.gy).s}</g>`})}LABELS.push({p:P(POND.x,POND.y),h:16,t:on?b.n:gh?tag:'الواحة',acc:gh});continue}
     if(on||gh){const o=BLD[b.id](b.gx,b.gy);items.push({d:b.gx+b.gy,s:`<g ${gh?'opacity=".4"':''}>${o.s}</g>`});LABELS.push({p:P(b.gx,b.gy),h:o.h,t:tag,acc:gh});if(on)TARGETS.push([b.gx+b.r+.5,b.gy+.5])}
     else{const a=b.r*.9;items.push({d:-99,s:poly([P(b.gx-a,b.gy-a),P(b.gx+a,b.gy-a),P(b.gx+a,b.gy+a),P(b.gx-a,b.gy+a)],'#e3c088','stroke="#8a6a3c" stroke-width="4" stroke-dasharray="12 10"')})}}
-  items.push({d:0,s:hearth()});LABELS.push({p:P(0,0),h:34,t:'الموقد'});LABELS.push({p:P(PIT.x+1.6,PIT.y-1.5),h:16,t:'حفرة الطين',minor:1});LABELS.push({p:P(GROVE.x,GROVE.y),h:70,t:'🌴 بستان الطبيعة',acc:false});LABELS.push({p:P(-25.099999999999998,10.5),h:30,t:'الحطب',minor:1});LABELS.push({p:P(-28.5,13.3),h:76,t:'التمر',minor:1});LABELS.push({p:P(MINE.x+1.4,MINE.y-2.2),h:150,t:'المنجم'});LABELS.push({p:P(0,-34),h:150,t:'بوابة جوبيتر'});LABELS.push({p:P(0,34),h:150,t:'بوابة الجحيم'});LABELS.push({p:P(MINE.x-1.5,MINE.y+3.45),h:36,t:'عربة الحديد',minor:1});LABELS.push({p:P(MINE.x-3.1,MINE.y+4.4),h:36,t:'عربة الفحم',minor:1});
+  items.push({d:0,s:hearth()});LABELS.push({p:P(0,0),h:34,t:'الموقد'});LABELS.push({p:P(PIT.x+1.6,PIT.y-1.5),h:16,t:'حفرة الطين',minor:1});LABELS.push({p:P(GROVE.x,GROVE.y),h:70,t:'🌴 بستان الطبيعة',acc:false});LABELS.push({p:P(-25.099999999999998,10.5),h:30,t:'الحطب',minor:1});LABELS.push({p:P(-28.5,13.3),h:76,t:'التمر',minor:1});LABELS.push({p:P(MINE.x+1.4,MINE.y-2.2),h:150,t:'المنجم'});LABELS.push({p:P(0,-34),h:150,t:'بوابة جوبيتر'});LABELS.push({p:P(0,34),h:150,t:'بوابة الجحيم'});LABELS.push({p:P(MINE.x-1.5,MINE.y+3.45),h:24,t:'عربة الحديد',minor:1});LABELS.push({p:P(MINE.x-3.1,MINE.y+4.4),h:24,t:'عربة الفحم',minor:1});
   {const mn=meN();for(const q of NPCS){if(q.hide)continue;const m=npcMark(mn,q),hot=m==='new'||m==='ready';LABELS.push({p:P(q.x,q.y),h:q.tall||(q.pet?26:46),t:q.n,minor:!hot,acc:hot,fn:()=>{const k=npcMark(meN(),q);return k==='ready'?`${q.n} ✓`:q.n}})}}
   HOME={};FIRES=[];Object.entries(people).sort((a,b)=>(a[1].joined||0)-(b[1].joined||0)).slice(0,SLOTS.length).forEach(([id,raw],i)=>{const[x,y]=SLOTS[i],p=norm(raw),lv=effLv(id,raw),bd=building(id,raw);
     HOME[id]=[x+1.15,y+1.15];items.push({d:x+y,s:vhouse(x,y,lv,CLOTH[p.look.c],hash(id))+(bd?scaffold(x,y,lv>=3?1:.9,lv>=3?44:30):'')});
@@ -800,6 +803,19 @@ function fxGround(x,ox,oy,t,all){const dt=Math.min(80,t-(FX.last||t));FX.last=t;
 const FXHOURS=[[0,'#5664a8',1],[4,'#7d86b8',1],[5,'#f2c2a6',1],[6,null,0],[15,'#ffe6bf',1],[17,'#ffbf94',1],[18,'#b48aa8',1],[19,'#5664a8',1]];
 
 
+
+const MLAMPS=()=>{const M=MINE,e=P(M.x-.6,M.y+1.2);return[[e[0]+1.4*41,e[1]-1.4*27],
+  (q=>[q[0]+10,q[1]-39])(P(M.x-1.0,M.y+4.0)),(q=>[q[0]+10,q[1]-39])(P(M.x-2.9,M.y+5.2)),(q=>[q[0]+2.5,q[1]+9])(lift(P(M.x-3.0,M.y+.2),30))]};
+let MLP=null;const MOTHS=[];
+function mineLamps(x,ox,oy,t){MLP=MLP||MLAMPS().map(p=>[(p[0]-X0)/ART,(p[1]-Y0)/ART,toAbs(P(0,0))&&0]);const c=x.canvas,W=c.width,H=c.height,night=FX.hour>=18||FX.hour<5,dusk=FX.hour>=17&&FX.hour<18;
+  const base=night?1:dusk?.65:.38;x.save();x.globalCompositeOperation='screen';
+  MLP.forEach(([ax,ay],i)=>{const lx=ox+ax,ly=oy+ay;if(lx<-60||ly<-60||lx>W+60||ly>H+60)return;
+    const fl=.78+.14*Math.sin(t/70+i*2)+.08*Math.sin(t/23+i*5),a=base*fl;
+    const g=x.createRadialGradient(lx,ly,0,lx,ly,22*fl);g.addColorStop(0,`rgba(255,200,110,${.55*a})`);g.addColorStop(.4,`rgba(255,150,60,${.25*a})`);g.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=g;x.fillRect(lx-24,ly-24,48,48);
+    x.save();x.translate(lx,ly+14);x.scale(1,.4);const g2=x.createRadialGradient(0,0,0,0,0,26);g2.addColorStop(0,`rgba(255,180,90,${.4*a})`);g2.addColorStop(1,'rgba(255,150,60,0)');x.fillStyle=g2;x.fillRect(-26,-26,52,52);x.restore()});
+  x.restore();
+  MLP.forEach(([ax,ay],i)=>{const lx=Math.round(ox+ax),ly=Math.round(oy+ay);if(lx<-10||ly<-10||lx>W+10||ly>H+10)return;const f=Math.floor(t/90+i)%3;x.fillStyle=f===0?'#fff2c0':f===1?'#ffd27a':'#ffb84a';x.fillRect(lx-1,ly-1,2,2);
+    for(let m=0;m<2;m++){const ph=t/(260+m*90)+i*3+m*2,mx=lx+Math.round(Math.cos(ph)*(4+m*2)),my=ly+Math.round(Math.sin(ph*1.7)*3);x.fillStyle=night?'#e8dcc8':'#5a4a3a';x.fillRect(mx,my,1,1)}})}
 const HELLFX={emb:[],ash:[]};
 function hellDark(x,ox,oy,t){const c=x.canvas,W=c.width,H=c.height,[gx,gy]=toAbs(P(0,34)),bx=ox+gx,by=oy+gy;
   if(bx<-140||bx>W+140||by<-40||by>H+160)return;const night=FX.hour>=18||FX.hour<5,k=(night?.8:1)*(.85+.15*Math.sin(t/1100));x.save();
@@ -864,7 +880,7 @@ function fxSky(x,ox,oy,t){const c=x.canvas,W=c.width,H=c.height;
       const fl=.85+.15*Math.sin(t/90);glow(toAbs(P(0,0)),26*fl,'rgba(255,140,40,.55)');for(const f of FIRES)glow(toAbs(f.p),15*fl,'rgba(255,130,40,.45)');
       glow(toAbs(lift(P(MINE.x-.6,MINE.y+1.2),40)),20,'rgba(255,190,90,.45)');glow(toAbs(lift(P(0,-34),60)),40,'rgba(200,220,255,.4)');glow(toAbs(P(0,34)),40,'rgba(255,70,20,.5)');
       x.globalCompositeOperation='source-over'}}
-  heavenLight(x,ox,oy,t);hellDark(x,ox,oy,t)}
+  heavenLight(x,ox,oy,t);hellDark(x,ox,oy,t);mineLamps(x,ox,oy,t)}
 /* ---- living lake (patch24) ---- */
 const LAKE={ok:false,ax:0,ay:0,w:0,h:0,px:null,dep:null,cv:null,cx:null,img:null,rip:[],drops:[],fish:null,nextRain:0,nextFish:0,last:0,shade:[],walk:{}};
 function buildLake(world){try{
