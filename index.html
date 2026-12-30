@@ -1232,13 +1232,13 @@ const LARSBIG=(()=>{const W=34,H=54,c=document.createElement('canvas');c.width=W
   for(let b=0;b<H;b++)for(let a=0;a<W;a++){
     const body=inE(a+.5,b+.5,17,38,15.5,14.5),head=inE(a+.5,b+.5,17,20,8.6,8);
     if(body&&!head){const belly=inE(a+.5,b+.5,17,40,10,11),wing=a<6||a>27,row=b%4,sc=((a+(Math.floor(b/4)%2?2:0))%4===0&&row===1)||((a+(Math.floor(b/4)%2?2:0))%4!==0&&row===2&&(a%4===1||a%4===3)&&false);
-      let col=belly?'#ece6d6':'#bdb6aa';if(wing)col='#9a9387';
-      if(((a+(Math.floor(b/4)%2?2:0))%4===0)&&row===2)col=belly?'#d3cab6':(wing?'#7f786d':'#a29b8f');
-      if(((a+(Math.floor(b/4)%2?2:0))%4===2)&&row===1&&!belly)col=wing?'#b8b1a5':'#d2ccc1';
-      if(a>26&&!wing)col='#a9a296';
-      if(!inE(a+.5,b+.5,17,38,14.5,13.6))col='#6a645b';px(a,b,col)}
+      let col=belly?'#f6efdc':'#e6d8b8';if(wing)col='#d3c19c';
+      if(((a+(Math.floor(b/4)%2?2:0))%4===0)&&row===2)col=belly?'#ddd0b3':(wing?'#a8956e':'#c4b28c');
+      if(((a+(Math.floor(b/4)%2?2:0))%4===2)&&row===1&&!belly)col=wing?'#e2d3b0':'#f3e9d2';
+      if(a>26&&!wing)col='#d1c09c';
+      if(!inE(a+.5,b+.5,17,38,14.5,13.6))col='#8f7a52';px(a,b,col)}
     if(head){let col='#f1df73';if(inE(a+.5,b+.5,17,22,5.5,5))col='#f7eba2';if(!inE(a+.5,b+.5,17,20,7.6,7))col='#a68f33';px(a,b,col)}}
-  for(const[cx,cy]of[[10.5,23],[23.5,23]])for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a*a+b*b<=4.5)px(Math.floor(cx+a),Math.floor(cy+b),a*a+b*b>3?'#e8894a':'#e2662f');
+  for(const[cx,cy]of[[10.5,23],[23.5,23]])for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a*a+b*b<=4.5)px(Math.floor(cx+a),Math.floor(cy+b),a*a+b*b>3?'#e9845a':'#de5a34');
   for(const ex of[12,21]){x.fillStyle='#16110d';x.fillRect(ex,18,2,3);px(ex,18,'#ffffff')}
   x.fillStyle='#bcb0a6';x.fillRect(16,22,3,2);x.fillRect(16,24,2,2);px(16,26,'#9a8d82');px(18,22,'#e6ddd6');x.fillStyle='#8a7d72';x.fillRect(18,24,1,1);
   for(const fx of[9,21]){x.fillStyle='#d8a090';x.fillRect(fx,50,5,2);x.fillRect(fx-1,52,2,2);x.fillRect(fx+2,52,2,2);x.fillRect(fx+5,52,2,2);x.fillStyle='#a8705e';px(fx-1,53,'#a8705e');px(fx+2,53,'#a8705e');px(fx+5,53,'#a8705e')}
