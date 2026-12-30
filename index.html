@@ -461,8 +461,8 @@ const WORKS=[{id:'wood',k:'w',n:'احتطب',st:'b',ic:PI.axe,at:[-25.7,11.1],hi
 {id:'dates',k:'t',n:'اجنِ التمر',st:'w',ic:PI.date,at:[-28.1,13.4],hint:'انقر على عذوق التمر حين تنضج وتلمع، قبل أن تسقط.'},
 {id:'clay',k:'c',n:'احفر الطين',st:'h',ic:PI.shovel,at:[-6.300000000000001,-18.9],hint:'انقر بسرعة لتحفر، وتوقّف حين يظهر الحجر وإلا خسرت من حفرك.'},
 {id:'water',k:'m',n:'املأ القربة',st:'b',ic:PI.bucket,at:[-11.3,-11.3],hint:'اضغط مطوّلاً لتصبّ الماء، وارفع إصبعك حين يصل الماء إلى الشريط الأخضر. ثلاث قِرَب.'},
-{id:'iron',k:'i',tr:'i',n:'استخرج الحديد',st:'b',ic:PI.ironx,at:[28.6,-24.4],far:1,hint:'دائرة تضيق حول عِرق الحديد: انقر حين تلامس الدائرة الذهبية. ست ضربات بالمعول.'},
-{id:'coal',k:'o',tr:'i',n:'استخرج الفحم',st:'b',ic:PI.coalx,at:[33.9,-24.9],far:1,hint:'دائرة تضيق حول عِرق الفحم: انقر حين تلامس الدائرة الذهبية. ست ضربات بالمعول.'}];
+{id:'iron',k:'i',tr:'i',n:'استخرج الحديد',st:'b',ic:PI.ironx,at:[30.0,-21.9],far:1,hint:'دائرة تضيق حول عِرق الحديد: انقر حين تلامس الدائرة الذهبية. ست ضربات بالمعول.'},
+{id:'coal',k:'o',tr:'i',n:'استخرج الفحم',st:'b',ic:PI.coalx,at:[28.4,-21.0],far:1,hint:'دائرة تضيق حول عِرق الفحم: انقر حين تلامس الدائرة الذهبية. ست ضربات بالمعول.'}];
 
 let OWNER=false,db=null,user=null,myId=null,people={},village=null,solo=false,loaded=false,queue=Promise.resolve(),curDay=dayId(),QTY=1;
 const invFrom=(location.hash.match(/^#inv-([a-z0-9]{4,12})$/)||[])[1]||null;
@@ -637,16 +637,15 @@ function mineSite(){const M=MINE,it=[],R=mulberry(91);
    for(let i=0;i<pts.length;i++){const a=off(i,1.5),b=off(i,-1.5);sl+=L(a,b,'#6a4424',4)+L([a[0],a[1]-1],[b[0],b[1]-1],'#8a5a2e',1.2)}
    ra=pts.map((_,i)=>off(i,1)).map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');rb=pts.map((_,i)=>off(i,-1)).map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
    it.push({d:M.x+M.y-1.6,s:sl+`<path d="${ra}" stroke="#4a4a4e" stroke-width="3" fill="none"/><path d="${rb}" stroke="#4a4a4e" stroke-width="3" fill="none"/><path d="${ra}" stroke="#9a9ca2" stroke-width="1" fill="none"/><path d="${rb}" stroke="#9a9ca2" stroke-width="1" fill="none"/>`})}
-  {const cx=M.x-2.1,cy=M.y+3.95;let c=box(cx,cy,.42,.3,13,['#8a5a2e','#6a4424','#4a2e18'],4);const t=lift(P(cx,cy),17);
-   c+=[[-10,-3,'#8c8f94'],[-3,-6,'#b5562e'],[4,-4,'#2a2622'],[9,-1,'#8c8f94'],[0,-1,'#55504a'],[-6,1,'#b5562e']].map(([a,b,col])=>`<rect x="${(t[0]+a-3).toFixed(1)}" y="${(t[1]+b-3).toFixed(1)}" width="7" height="6" fill="${col}"/>`).join('');
-   for(const[u,v]of[[-.3,.3],[.3,.3]]){const q=lift(P(cx+u,cy+v),3);c+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4" fill="#2a2622"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="1.5" fill="#8c8f94"/>`}
-   it.push({d:cx+cy+.5,s:c})}
-  /* ore piles: iron on the left of the door, coal on the right */
-  const bigPile=(x,y,c1,c2,c3)=>{const q=P(x,y);let g=`<ellipse cx="${q[0].toFixed(1)}" cy="${(q[1]+3).toFixed(1)}" rx="34" ry="11" fill="#9c8462"/>`;
-    for(let k=0;k<22;k++){const a=R()*6.283,r=R(),dx=Math.cos(a)*r*26,dy=Math.sin(a)*r*8-(1-r)*16;g+=`<rect x="${(q[0]+dx-4).toFixed(1)}" y="${(q[1]+dy-4).toFixed(1)}" width="${7+Math.floor(R()*4)}" height="${5+Math.floor(R()*3)}" fill="${k%3===0?c2:k%5===0?c3:c1}"/>`}
-    return g+`<rect x="${(q[0]-2).toFixed(1)}" y="${(q[1]-15).toFixed(1)}" width="2" height="2" fill="#ffffff"/><rect x="${(q[0]+9).toFixed(1)}" y="${(q[1]-7).toFixed(1)}" width="2" height="2" fill="#ffffff"/>`};
-  it.push({d:M.x+M.y-2.0,s:bigPile(M.x-3.0,M.y+1.15,'#8c8f94','#b5562e','#6e7176')});
-  it.push({d:M.x+M.y-1.4,s:bigPile(M.x+3.4,M.y+.1,'#2a2622','#55504a','#14110f')});
+  /* two ore carts on the rails: one of iron, one of coal (no loose ore outside the mine) */
+  const cart=(cx,cy,ore)=>{let c=box(cx,cy,.4,.3,13,['#8a5a2e','#6a4424','#4a2e18'],4);const t=lift(P(cx,cy),17);
+    c+=[[-10,-3],[-3,-6],[4,-4],[9,-1],[0,-1],[-6,1],[3,2],[-12,1]].map(([a,b],k)=>`<rect x="${(t[0]+a-3).toFixed(1)}" y="${(t[1]+b-3).toFixed(1)}" width="7" height="6" fill="${ore[k%ore.length]}"/>`).join('');
+    c+=`<rect x="${(t[0]-4).toFixed(1)}" y="${(t[1]-8).toFixed(1)}" width="2" height="2" fill="#ffffff"/>`;
+    for(const[u,v]of[[-.28,.3],[.28,.3]]){const q=lift(P(cx+u,cy+v),3);c+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4" fill="#2a2622"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="1.5" fill="#8c8f94"/>`}
+    const a1=lift(P(cx-.4,cy+.3),11),a2=lift(P(cx+.4,cy+.3),11);c+=`<line x1="${a1[0].toFixed(1)}" y1="${a1[1].toFixed(1)}" x2="${a2[0].toFixed(1)}" y2="${a2[1].toFixed(1)}" stroke="#3a3632" stroke-width="2"/>`;
+    return c};
+  it.push({d:M.x-1.5+M.y+3.45,s:cart(M.x-1.5,M.y+3.45,['#8c8f94','#b5562e','#6e7176','#a3a6ab','#c9683a'])});
+  it.push({d:M.x-3.1+M.y+4.4,s:cart(M.x-3.1,M.y+4.4,['#2a2622','#14110f','#3e3934','#1d1a17'])});
   /* crates, barrel, timber stack, pickaxe, lantern post */
   const crate=(x,y,z=0)=>box(x,y,.26,.26,15,['#c9965a','#a57440','#7a5530'],z)+(()=>{const a=lift(P(x-.26,y+.26),z+2),b=lift(P(x+.26,y+.26),z+13),c2=lift(P(x+.26,y+.26),z+2),d=lift(P(x-.26,y+.26),z+13);return L(a,b,'#7a5530',1.6)+L(c2,d,'#7a5530',1.6)})();
   it.push({d:M.x+3.6+M.y+1.6,s:crate(M.x+3.6,M.y+1.6)+crate(M.x+3.62,M.y+1.62,15)+crate(M.x+3.0,M.y+2.05)});
@@ -729,7 +728,7 @@ function drawWorld(){const set=builtSet(village),today=dayId(),{votes}=sumDay(to
     if(b.id==='palms'){if(on||gh){items.push({d:b.gx+b.gy+5,s:`<g ${gh?'opacity=".4"':''}>${BLD.palms(b.gx,b.gy).s}</g>`})}LABELS.push({p:P(POND.x,POND.y),h:16,t:on?b.n:gh?tag:'الواحة',acc:gh});continue}
     if(on||gh){const o=BLD[b.id](b.gx,b.gy);items.push({d:b.gx+b.gy,s:`<g ${gh?'opacity=".4"':''}>${o.s}</g>`});LABELS.push({p:P(b.gx,b.gy),h:o.h,t:tag,acc:gh});if(on)TARGETS.push([b.gx+b.r+.5,b.gy+.5])}
     else{const a=b.r*.9;items.push({d:-99,s:poly([P(b.gx-a,b.gy-a),P(b.gx+a,b.gy-a),P(b.gx+a,b.gy+a),P(b.gx-a,b.gy+a)],'#e3c088','stroke="#8a6a3c" stroke-width="4" stroke-dasharray="12 10"')})}}
-  items.push({d:0,s:hearth()});LABELS.push({p:P(0,0),h:34,t:'الموقد'});LABELS.push({p:P(PIT.x+1.6,PIT.y-1.5),h:16,t:'حفرة الطين',minor:1});LABELS.push({p:P(GROVE.x,GROVE.y),h:70,t:'🌴 بستان الطبيعة',acc:false});LABELS.push({p:P(-25.099999999999998,10.5),h:30,t:'الحطب',minor:1});LABELS.push({p:P(-28.5,13.3),h:76,t:'التمر',minor:1});LABELS.push({p:P(MINE.x+1.4,MINE.y-2.2),h:150,t:'المنجم'});LABELS.push({p:P(0,-34),h:150,t:'بوابة جوبيتر'});LABELS.push({p:P(0,34),h:150,t:'بوابة الجحيم'});LABELS.push({p:P(MINE.x-3.0,MINE.y+1.15),h:30,t:'الحديد',minor:1});LABELS.push({p:P(MINE.x+3.4,MINE.y+.1),h:30,t:'الفحم',minor:1});
+  items.push({d:0,s:hearth()});LABELS.push({p:P(0,0),h:34,t:'الموقد'});LABELS.push({p:P(PIT.x+1.6,PIT.y-1.5),h:16,t:'حفرة الطين',minor:1});LABELS.push({p:P(GROVE.x,GROVE.y),h:70,t:'🌴 بستان الطبيعة',acc:false});LABELS.push({p:P(-25.099999999999998,10.5),h:30,t:'الحطب',minor:1});LABELS.push({p:P(-28.5,13.3),h:76,t:'التمر',minor:1});LABELS.push({p:P(MINE.x+1.4,MINE.y-2.2),h:150,t:'المنجم'});LABELS.push({p:P(0,-34),h:150,t:'بوابة جوبيتر'});LABELS.push({p:P(0,34),h:150,t:'بوابة الجحيم'});LABELS.push({p:P(MINE.x-1.5,MINE.y+3.45),h:36,t:'عربة الحديد',minor:1});LABELS.push({p:P(MINE.x-3.1,MINE.y+4.4),h:36,t:'عربة الفحم',minor:1});
   {const mn=meN();for(const q of NPCS){if(q.hide)continue;const m=npcMark(mn,q),hot=m==='new'||m==='ready';LABELS.push({p:P(q.x,q.y),h:q.tall||(q.pet?26:46),t:q.n,minor:!hot,acc:hot,fn:()=>{const k=npcMark(meN(),q);return k==='ready'?`${q.n} ✓`:k==='new'?`${q.n} !`:q.n}})}}
   HOME={};FIRES=[];Object.entries(people).sort((a,b)=>(a[1].joined||0)-(b[1].joined||0)).slice(0,SLOTS.length).forEach(([id,raw],i)=>{const[x,y]=SLOTS[i],p=norm(raw),lv=effLv(id,raw),bd=building(id,raw);
     HOME[id]=[x+1.15,y+1.15];items.push({d:x+y,s:vhouse(x,y,lv,CLOTH[p.look.c],hash(id))+(bd?scaffold(x,y,lv>=3?1:.9,lv>=3?44:30):'')});
