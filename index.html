@@ -744,7 +744,7 @@ function drawWorld(){const set=builtSet(village),today=dayId(),{votes}=sumDay(to
 let WORLD=null,lastSvg='',job=0;
 function rasterize(svg){if(svg===lastSvg)return;lastSvg=svg;const id=++job,img=new Image();
   img.onload=()=>{if(id!==job)return;const c=document.createElement('canvas');c.width=WW/ART;c.height=Math.ceil(WH/ART);const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(img,0,0,c.width,c.height);
-    try{const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]<110?0:255;x.putImageData(d,0,0)}catch(e){}WORLD=c};
+    try{const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]<110?0:255;x.putImageData(d,0,0)}catch(e){}WORLD=c;buildLake(c)};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 /* pixel villagers: 4-frame walk cycle */
 const BODY=["..WWW..",".WWWWW.",".WSSSW.",".WSSSW.","..TUT..",".TTUTT.","STTUTTS",".TTTTT.",".TTTTT."];
@@ -773,8 +773,54 @@ let FOLLOW=false,PEND=null,pendT=0;const mc=()=>$('#mapc');let Z=3,cam={x:-X0/AR
 function sizeMap(){const m=$('#map'),c=mc(),w=Math.ceil(m.clientWidth/Z),h=Math.ceil(m.clientHeight/Z);if(c.width!==w||c.height!==h){c.width=w;c.height=h}ctx2=c.getContext('2d');ctx2.imageSmoothingEnabled=false}
 const clampCam=()=>{cam.x=Math.max(0,Math.min(WW/ART,cam.x));cam.y=Math.max(0,Math.min(WH/ART,cam.y))};
 const toArt=(p,ox,oy)=>[ox+Math.round((p[0]-X0)/ART),oy+Math.round((p[1]-Y0)/ART)];
+
+/* ---- living lake (patch24) ---- */
+const LAKE={ok:false,ax:0,ay:0,w:0,h:0,px:null,dep:null,cv:null,cx:null,img:null,rip:[],drops:[],fish:null,nextRain:0,nextFish:0,last:0,shade:[],walk:{}};
+function buildLake(world){try{
+  const pts=blob(POND.x,POND.y,POND.r+.5,1.15,.9,9,18).map(p=>[(p[0]-X0)/ART,(p[1]-Y0)/ART]);
+  const ax=Math.floor(Math.min(...pts.map(q=>q[0])))-1,ay=Math.floor(Math.min(...pts.map(q=>q[1])))-1,w=Math.ceil(Math.max(...pts.map(q=>q[0])))-ax+2,h=Math.ceil(Math.max(...pts.map(q=>q[1])))-ay+2;
+  const d=world.getContext('2d').getImageData(ax,ay,w,h).data,isW=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],a=d[i*4+3];isW[i]=a>0&&b-r>45&&g-r>25&&b>120?1:0}
+  const dep=new Float32Array(w*h).fill(99),Q=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!isW[i])continue;
+    if(x===0||y===0||x===w-1||y===h-1||!isW[i-1]||!isW[i+1]||!isW[i-w]||!isW[i+w]){dep[i]=0;Q.push(i)}}
+  for(let k=0;k<Q.length;k++){const i=Q[k],x=i%w,y=(i/w)|0;for(const[j,c]of[[i-1,1],[i+1,1],[i-w,2],[i+w,2]]){if(j<0||j>=w*h||!isW[j])continue;if(dep[j]>dep[i]+c){dep[j]=dep[i]+c;Q.push(j)}}}
+  const px=[];for(let i=0;i<w*h;i++)if(isW[i])px.push(i);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');
+  /* palm crowns around the lake cast shadows toward the lower right */
+  const sh=[];for(let i=0;i<11;i++){const a=i/11*6.283;if(Math.abs(a-.785)<.45||Math.abs(a-5.62)<.5)continue;const q=P(POND.x+Math.cos(a)*(POND.r+1),POND.y+Math.sin(a)*(POND.r+1));sh.push([(q[0]-X0)/ART-ax+7,(q[1]-Y0)/ART-ay+3,i])}
+  Object.assign(LAKE,{ok:px.length>20,ax,ay,w,h,px,dep,cv,cx,img:cx.createImageData(w,h),shade:sh})}catch(e){LAKE.ok=false}}
+const LN=(()=>{const R=mulberry(777),G=new Float32Array(64*64);for(let i=0;i<G.length;i++)G[i]=R();const sm=t=>t*t*(3-2*t);
+  return(a,b)=>{const xi=Math.floor(a),yi=Math.floor(b),fx=sm(a-xi),fy=sm(b-yi),g=(u,v)=>G[((v&63)<<6)+(u&63)];const p=g(xi,yi)+(g(xi+1,yi)-g(xi,yi))*fx,q=g(xi,yi+1)+(g(xi+1,yi+1)-g(xi,yi+1))*fx;return p+(q-p)*fy}})();
+const LCOL=[[26,104,138],[38,128,166],[52,152,190],[78,178,210],[150,220,236],[232,250,255]].map(c=>c);
+function lakeRipple(x,y,amp){if(LAKE.rip.length<40)LAKE.rip.push({x,y,t:0,a:amp})}
+function lakeRandWater(){const i=LAKE.px[(Math.random()*LAKE.px.length)|0];return[i%LAKE.w,(i/LAKE.w)|0]}
+function lakeStep(t,dt){const L=LAKE;
+  if(t>L.nextRain){const[x,y]=lakeRandWater();if(L.dep[y*L.w+x]>1)lakeRipple(x,y,.7+Math.random()*.4);L.nextRain=t+1100+Math.random()*1400}
+  if(!L.fish&&t>L.nextFish){let k=0,x,y;do{[x,y]=lakeRandWater();k++}while(L.dep[y*L.w+x]<4&&k<30);const dir=Math.random()<.5?-1:1;L.fish={x,y,vx:dir*.022,vy:-.09,z:0,t:0,dir};lakeRipple(x,y,1.2);
+    for(let k=0;k<6;k++)L.drops.push({x,y,z:0,vx:(Math.random()-.5)*.05,vz:.05+Math.random()*.05});L.nextFish=t+7000+Math.random()*9000}
+  if(L.fish){const f=L.fish;f.t+=dt;f.x+=f.vx*dt;f.z=Math.max(0,f.z-f.vy*dt);f.vy+=.00028*dt;if(f.vy>0&&f.z<=0&&f.t>200){const xx=Math.round(f.x),yy=Math.round(f.y);lakeRipple(xx,yy,1.3);
+      for(let k=0;k<8;k++)L.drops.push({x:xx,y:yy,z:0,vx:(Math.random()-.5)*.06,vz:.04+Math.random()*.06});L.fish=null}}
+  for(const d of L.drops){d.x+=d.vx*dt;d.z+=d.vz*dt;d.vz-=.00032*dt;if(d.z<0){d.dead=1;const xx=Math.round(d.x),yy=Math.round(d.y);if(xx>=0&&yy>=0&&xx<L.w&&yy<L.h&&L.dep[yy*L.w+xx]<99)lakeRipple(xx,yy,.35)}}
+  L.drops=L.drops.filter(d=>!d.dead);
+  for(const r of L.rip)r.t+=dt;L.rip=L.rip.filter(r=>r.t<2600);
+  /* walkers by the shore stir the water */
+  for(const[id,w]of Object.entries(WK)){const dd=Math.hypot(w.x-POND.x,w.y-POND.y);if(dd<POND.r+1.4&&dd>POND.r-.6&&(w.moving||w.path?.length)){if((L.walk[id]||0)<t){const q=P(POND.x+(w.x-POND.x)*.86,POND.y+(w.y-POND.y)*.86);lakeRipple((q[0]-X0)/ART-L.ax,(q[1]-Y0)/ART-L.ay,.6);L.walk[id]=t+650}}}}
+function lakePaint(t){const L=LAKE,A=L.img.data,w=L.w,T=t*.001;A.fill(0);
+  for(const i of L.px){const x=i%w,y=(i/w)|0,dp=L.dep[i];
+    let h=Math.sin(x*.42+y*.95+T*2.1)+.65*Math.sin(x*.21-y*1.35-T*1.6)+(LN(x*.18+T*.9,y*.36+T*.4)-.5)*1.0;let ring=0;
+    for(const r of L.rip){const R=r.t*.0075,ddx=x-r.x,ddy=(y-r.y)*2,dd=Math.sqrt(ddx*ddx+ddy*ddy),k=dd-R;if(k>-2.2&&k<1.2){const f=r.a*(1-r.t/2600);if(k>-.9)ring=Math.max(ring,f);else ring=Math.min(ring,-f)}}
+    let lv=dp<=0?3:dp<2?2.6:dp<5?2:dp<9?1.4:.9;lv+=h>1.7?1.5:h>1.3?.8:h<-1.4?-.7:h<-.8?-.3:0;if(ring>.22)lv=Math.max(lv,ring>.5?4.6:3.6);else if(ring<-.22)lv-=.9;
+    for(const[sx,sy,k]of L.shade){const qx=sx+Math.sin(T*.8+k)*1.6,ddx=(x-qx)/8.5,ddy=(y-sy)/3.8,e=ddx*ddx+ddy*ddy;if(e<1)lv-=e<.5?1.2:.7}
+    if(dp<=0)lv=(Math.sin(T*3+x*.7+y)>.2)?4.2:2.4;
+    if(lv>3.4&&LN(x*.9+T*3,y*.9)>.86)lv=5;
+    const c=LCOL[Math.max(0,Math.min(5,Math.round(lv)))],o=i*4;A[o]=c[0];A[o+1]=c[1];A[o+2]=c[2];A[o+3]=255}
+  L.cx.putImageData(L.img,0,0)}
+function drawLake(x,ox,oy,t){const L=LAKE;if(!L.ok)return;const sx=ox+L.ax,sy=oy+L.ay,c=x.canvas;if(sx>c.width||sy>c.height||sx+L.w<0||sy+L.h<0)return;
+  const dt=Math.min(80,t-(L.last||t));L.last=t;lakeStep(t,dt);if(!L.pt||t-L.pt>40){lakePaint(t);L.pt=t}x.drawImage(L.cv,sx,sy);
+  if(L.fish){const f=L.fish,fx=Math.round(sx+f.x),fy=Math.round(sy+f.y-f.z*1);x.fillStyle='#e9a23b';x.fillRect(fx-1,fy-1,3,2);x.fillStyle='#c96a1e';x.fillRect(fx+(f.dir>0?-2:2),fy-1,1,2);x.fillStyle='#ffffff';x.fillRect(fx+(f.dir>0?1:-1),fy-1,1,1)}
+  x.fillStyle='#e8f8ff';for(const d of L.drops)x.fillRect(Math.round(sx+d.x),Math.round(sy+d.y-d.z*1),1,1)}
 function frame(t){const dt=Math.min(100,t-(lastT||t));lastT=t;stepWalkers(dt);sizeMap();if(FOLLOW&&WK[myId]){const fw=WK[myId],fp=P(fw.x,fw.y);cam.x+=((fp[0]-X0)/ART-cam.x)*.08;cam.y+=((fp[1]-Y0)/ART-20-cam.y)*.08}const c=mc(),x=ctx2,ox=Math.round(c.width/2-cam.x),oy=Math.round(c.height/2-cam.y),s=$('#map').clientWidth/c.width;
-  x.fillStyle='#d9b06f';x.fillRect(0,0,c.width,c.height);if(WORLD)x.drawImage(WORLD,ox,oy);
+  x.fillStyle='#d9b06f';x.fillRect(0,0,c.width,c.height);if(WORLD){x.drawImage(WORLD,ox,oy);drawLake(x,ox,oy,t)}
   const flame=(hx,hy,sz,ph)=>{const fl=Math.floor(t/120)+ph;for(let i=-sz;i<=sz;i++){const h=sz+1+((fl*7+i*13)%(sz+2))-Math.abs(i);if(h<1)continue;x.fillStyle='#e8742a';x.fillRect(hx+i,hy-h-1,1,h);x.fillStyle='#ffd25e';if(Math.abs(i)<sz)x.fillRect(hx+i,hy-Math.max(1,h-2)-1,1,Math.max(1,h-2))}};
   for(const f of FIRES){const[fx,fy]=toArt(f.p,ox,oy);if(fx<-10||fy<-10||fx>c.width+10||fy>c.height+10)continue;flame(fx,fy,1,f.id.length);const q=people[f.id];
     if(q?.cook){x.fillStyle='#2e2e2e';x.fillRect(fx-3,fy-6,7,4);x.fillRect(fx-2,fy-7,5,1);x.fillStyle='#bbbbbb';if(Math.floor(t/400)%2)x.fillRect(fx-1,fy-10,1,2);else x.fillRect(fx+1,fy-11,1,2)}}
